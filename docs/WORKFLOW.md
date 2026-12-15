@@ -20,7 +20,7 @@ This file is identical in every app repo (gastar-app, parfam-mdq, gastar-app-lan
 | Check | Required on | What it runs |
 | --- | --- | --- |
 | `checks` | every PR | gitleaks over the PR commits, `pnpm lint`, `pnpm typecheck`, `pnpm build`, then `db:deploy` and `test` when present |
-| `e2e` | every PR | Playwright browser install, `db:deploy`, `test:e2e:setup` when present, `pnpm test:e2e`; on a PR that changes only `*.md` files these steps are skipped and the job passes |
+| `e2e` | every PR | Playwright install of Chromium and WebKit, `db:deploy`, `test:e2e:setup` when present, `pnpm test:e2e`; on a PR that changes only `*.md` files these steps are skipped and the job passes |
 | `develop-only` | PRs into `main` | head must be `develop` of this repo (passes when the repo has no `develop`) |
 
 Both CI jobs run against a throwaway `postgres:17-alpine` (`DATABASE_URL=postgresql://ci:ci@localhost:5432/ci`). Secrets are scanned by gitleaks in `checks` and in the husky pre-commit hook; there is no separate push scan.
@@ -36,7 +36,7 @@ Every app `package.json` has `packageManager: pnpm@12.6.0`, `engines.node: ">=24
 | `lint` | yes | `prettier --check .` + eslint |
 | `typecheck` | yes | static types |
 | `build` | yes | builds the deploy artifact |
-| `test:e2e` | yes | Playwright |
+| `test:e2e` | yes | Playwright on Chromium, plus a `mobile-safari` project (`devices['iPhone 15']`, WebKit) |
 | `test` | optional | integration tests against `DATABASE_URL` |
 | `db:deploy` | optional | apply committed migrations, non-interactive |
 | `test:e2e:setup` | optional | seeds needed by e2e, after `db:deploy` |

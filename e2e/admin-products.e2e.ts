@@ -7,6 +7,7 @@ import {
 import sharp from "sharp";
 import { FIXTURE_DRAFT } from "../scripts/lib/fixture-catalog";
 import { FAKE_SERVICES_ORIGIN } from "./fake-services-url";
+import { waitForHydration } from "./hydration";
 
 const email = process.env.ADMIN_SEED_EMAIL;
 const password = process.env.ADMIN_SEED_PASSWORD;
@@ -43,9 +44,9 @@ async function adoptFixtureReference(page: Page, name: string) {
   await page.goto("/admin/productos/nuevo");
   // Both fixture references match this query; the accent-free prefix keeps
   // the search independent of unaccent handling.
-  await page
-    .getByLabel("Buscar en el catálogo de referencia")
-    .fill("Fixture Referencia");
+  const search = page.getByLabel("Buscar en el catálogo de referencia");
+  await waitForHydration(search);
+  await search.fill("Fixture Referencia");
   await page.locator("form ul button").filter({ hasText: name }).click();
   await page.getByRole("button", { name: "Usar estos datos" }).click();
   await expect(page.getByText("Ficha de la fragancia")).toBeVisible();
@@ -127,17 +128,26 @@ test("adopting a reference whose picture is not an image stores nothing", async 
 // publish rule deterministically blocks it.
 test("the Visible switch refuses to publish a draft without a description", async ({
   page,
+  isMobile,
 }) => {
   test.skip(
     !email || !password,
     "ADMIN_SEED_EMAIL/ADMIN_SEED_PASSWORD not set",
+  );
+  test.skip(
+    isMobile,
+    "The Visible switch is only in the desktop table; the mobile cards have none.",
   );
   await login(page);
 
   const name = FIXTURE_DRAFT.name;
   await page.goto(`/admin/productos?q=${encodeURIComponent(name)}`);
   const row = page.getByRole("row").filter({ hasText: name }).first();
-  await row.getByRole("switch").click();
+  const visible = row.getByRole("switch", {
+    name: `Visible en la tienda: ${name}`,
+  });
+  await waitForHydration(visible);
+  await visible.click();
 
   await expect(
     page.getByText("Le falta la descripción: no se puede publicar."),

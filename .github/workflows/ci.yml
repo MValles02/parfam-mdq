@@ -158,9 +158,9 @@ jobs:
           echo "DATABASE_URL=postgresql://ci:ci@localhost:5432/ci" >> "$GITHUB_ENV"
           pnpm --silent run --if-present ci:env e2e >> "$GITHUB_ENV"
 
-      - name: Install Playwright browser
+      - name: Install Playwright browsers
         if: steps.changes.outputs.md_only != 'true'
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium webkit
 
       - name: Apply migrations
         if: steps.changes.outputs.md_only != 'true'

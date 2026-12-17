@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { toast } from "sonner";
 import { validateCartAction } from "@/app/(store)/carrito/actions";
 import { useCart, useHydrated, type CartItem } from "@/lib/cart";
+import * as copy from "@/lib/copy/es";
 import type {
   CartValidationItem,
   InvalidReason,
@@ -73,15 +74,15 @@ const usePriceChanges = create<{
   setChanges: (changes: PriceChange[]) => void;
 }>((set) => ({ changes: [], setChanges: (changes) => set({ changes }) }));
 
-const INVALID_REASON_MESSAGES: Record<InvalidReason, string> = {
-  inactive: "ya no está disponible",
-  deleted: "ya no existe",
-  unpublished: "ya no está a la venta",
-};
+const INVALID_REASON_MESSAGES: Record<InvalidReason, string> =
+  copy.cart.unavailable.reasons;
 
 function notifyRemoval(item: CartItem, reason: InvalidReason) {
-  toast.error(`Sacamos "${item.productName}" del carrito`, {
-    description: `${item.variantLabel} ${INVALID_REASON_MESSAGES[reason]}.`,
+  toast.error(copy.cart.unavailable.title(item.productName), {
+    description: copy.cart.unavailable.detail(
+      item.variantLabel,
+      INVALID_REASON_MESSAGES[reason],
+    ),
   });
 }
 

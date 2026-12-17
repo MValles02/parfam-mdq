@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import * as copy from "@/lib/copy/es";
 
 const INITIAL_VISIBLE_COUNT = 5;
 const REVEAL_STEP = 5;
@@ -30,7 +31,7 @@ export function SimilarProducts({ children }: { children: React.ReactNode[] }) {
             variant="outline"
             onClick={() => setVisibleCount((count) => count + REVEAL_STEP)}
           >
-            Mostrar más
+            {copy.product.showMore}
           </Button>
         </div>
       ) : null}

@@ -3,6 +3,7 @@ import { roundLongevity, roundSillage } from "@/lib/store/key-facts";
 import { cn } from "@/lib/utils";
 import { CollapsibleSection } from "./collapsible-section";
 import { CARD_SECTION_CLASS, CARD_SECTION_TITLE_CLASS } from "./section-styles";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Captions for the admin-entered `Product.intensity` (`prisma/schema.prisma`).
@@ -10,13 +11,8 @@ import { CARD_SECTION_CLASS, CARD_SECTION_TITLE_CLASS } from "./section-styles";
  * only here rather than alongside `LONGEVITY_LABELS`/`SILLAGE_LABELS` in
  * `src/lib/catalog.ts`.
  */
-const INTENSITY_LABELS: Record<1 | 2 | 3 | 4 | 5, string> = {
-  1: "suave",
-  2: "liviana",
-  3: "equilibrada",
-  4: "marcada",
-  5: "potente",
-};
+const INTENSITY_LABELS: Record<1 | 2 | 3 | 4 | 5, string> =
+  copy.labels.intensity;
 
 /**
  * Scale sizes: longevity 1..5 and sillage 1..4 (`prisma/schema.prisma`), and
@@ -51,7 +47,7 @@ function CharacteristicBar({
       </div>
       <div
         role="img"
-        aria-label={`${label}: ${value} de ${max}`}
+        aria-label={copy.product.outOf(label, value, max)}
         className="flex gap-1.5"
       >
         {steps.map((step) => (
@@ -103,12 +99,16 @@ export function CharacteristicBars({
     <CollapsibleSection
       defaultOpenOnMobile
       className={CARD_SECTION_CLASS}
-      title={<h2 className={CARD_SECTION_TITLE_CLASS}>Carácter</h2>}
+      title={
+        <h2 className={CARD_SECTION_TITLE_CLASS}>
+          {copy.product.traits.title}
+        </h2>
+      }
     >
       <div className="mt-6 flex flex-col gap-6">
         {longevityStep !== null ? (
           <CharacteristicBar
-            label="Duración"
+            label={copy.product.traits.longevity}
             value={longevityStep}
             max={LONGEVITY_STEPS}
             caption={LONGEVITY_LABELS[longevityStep]}
@@ -116,7 +116,7 @@ export function CharacteristicBars({
         ) : null}
         {sillageStep !== null ? (
           <CharacteristicBar
-            label="Estela"
+            label={copy.product.traits.sillage}
             value={sillageStep}
             max={SILLAGE_STEPS}
             caption={SILLAGE_LABELS[sillageStep]}
@@ -124,7 +124,7 @@ export function CharacteristicBars({
         ) : null}
         {intensityStep !== null ? (
           <CharacteristicBar
-            label="Intensidad"
+            label={copy.product.traits.intensity}
             value={intensityStep}
             max={INTENSITY_STEPS}
             caption={INTENSITY_LABELS[intensityStep]}
@@ -132,8 +132,7 @@ export function CharacteristicBars({
         ) : null}
       </div>
       <p className="mt-6 text-[11px] leading-relaxed text-muted-foreground">
-        Duración y estela según los votos de la comunidad; intensidad,
-        evaluación propia de ParfamMdq.
+        {copy.product.traits.source}
       </p>
     </CollapsibleSection>
   );

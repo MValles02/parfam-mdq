@@ -9,6 +9,7 @@ import {
 import { CollapsibleSection } from "./collapsible-section";
 import { PercentageBar } from "./percentage-bar";
 import { GROUP_LABEL_CLASS, SECTION_TITLE_CLASS } from "./section-styles";
+import * as copy from "@/lib/copy/es";
 
 type Seasons = Record<SeasonKey, number | null>;
 type Dayparts = Record<DaypartKey, number | null>;
@@ -41,7 +42,7 @@ function VoteGroup<K extends string>({
             key={key}
             label={labels[key]}
             value={values[key]!}
-            ariaLabel={`${labels[key]}: ${values[key]}%`}
+            ariaLabel={copy.product.percent(labels[key], values[key]!)}
           />
         ))}
       </div>
@@ -74,12 +75,14 @@ export function VoteProfile({
     <CollapsibleSection
       defaultOpenOnMobile
       className="border-t pt-11"
-      title={<h2 className={SECTION_TITLE_CLASS}>Cuándo usarlo</h2>}
+      title={
+        <h2 className={SECTION_TITLE_CLASS}>{copy.product.votes.title}</h2>
+      }
     >
       <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
         {seasonKeys.length > 0 ? (
           <VoteGroup
-            title="Estaciones"
+            title={copy.product.votes.seasons}
             keys={seasonKeys}
             labels={SEASON_LABELS}
             values={seasons}
@@ -88,7 +91,7 @@ export function VoteProfile({
 
         {daypartKeys.length > 0 ? (
           <VoteGroup
-            title="Momento del día"
+            title={copy.product.votes.dayparts}
             keys={daypartKeys}
             labels={DAYPART_LABELS}
             values={dayparts}

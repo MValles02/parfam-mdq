@@ -1,4 +1,5 @@
 import { summarizeKeyFacts } from "@/lib/store/key-facts";
+import * as copy from "@/lib/copy/es";
 
 type KeyFactsInput = Parameters<typeof summarizeKeyFacts>[0];
 
@@ -6,10 +7,10 @@ type KeyFactsInput = Parameters<typeof summarizeKeyFacts>[0];
 export function KeyFacts(props: KeyFactsInput) {
   const facts = summarizeKeyFacts(props);
   const cells = [
-    { label: "Duración", value: facts.duration },
-    { label: "Estela", value: facts.sillage },
-    { label: "Ideal en", value: facts.idealIn },
-    { label: "Momento", value: facts.moment },
+    { label: copy.product.traits.longevity, value: facts.duration },
+    { label: copy.product.traits.sillage, value: facts.sillage },
+    { label: copy.product.facts.idealIn, value: facts.idealIn },
+    { label: copy.product.facts.moment, value: facts.moment },
   ].filter((cell) => cell.value !== null);
 
   if (cells.length === 0) return null;

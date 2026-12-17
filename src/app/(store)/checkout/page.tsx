@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import * as copy from "@/lib/copy/es";
 import { getSiteSettings } from "@/lib/settings";
 import { CheckoutForm } from "./_components/checkout-form";
 
 export const metadata: Metadata = {
-  title: "Checkout",
+  title: copy.pages.checkout.title,
   robots: { index: false },
 };
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { ShoppingBag } from "lucide-react";
-import { cartLabel, useCartQuantity } from "@/lib/cart";
+import { useCartQuantity } from "@/lib/cart";
+import * as copy from "@/lib/copy/es";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,7 +17,7 @@ export function CartBadge({
   className?: string;
 }) {
   const quantity = useCartQuantity();
-  const label = cartLabel(quantity);
+  const label = copy.cart.status(quantity);
 
   if (variant === "button") {
     return (

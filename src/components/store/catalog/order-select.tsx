@@ -13,6 +13,7 @@ import {
   type SortOption,
 } from "@/lib/store/filters";
 import { useCatalogFilters } from "./use-catalog-filters";
+import * as copy from "@/lib/copy/es";
 
 /** The catalog sort selector shared by desktop and mobile. */
 export function OrderSelect({ className }: { className?: string }) {
@@ -25,7 +26,7 @@ export function OrderSelect({ className }: { className?: string }) {
         setFilters({ sort: value as SortOption, page: 1 })
       }
     >
-      <SelectTrigger aria-label="Ordenar" className={className}>
+      <SelectTrigger aria-label={copy.catalog.sortBy} className={className}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

@@ -6,6 +6,7 @@ import { catalogHref } from "@/lib/store/filters";
 import { cn } from "@/lib/utils";
 import { CollapsibleSection } from "./collapsible-section";
 import { CARD_SECTION_CLASS, CARD_SECTION_TITLE_CLASS } from "./section-styles";
+import * as copy from "@/lib/copy/es";
 
 type ProductDetails = {
   brandName: string;
@@ -20,10 +21,12 @@ type ProductDetails = {
 /**
  * Omits missing data rows because products may not have perfumers or years.
  */
+const d = copy.product.details;
+
 export function TechnicalDetails(product: ProductDetails) {
   const rows: { label: string; value: ReactNode }[] = [
     {
-      label: "Marca",
+      label: d.brand,
       value: (
         <Link
           href={catalogHref({ brand: product.brandSlug })}
@@ -34,27 +37,27 @@ export function TechnicalDetails(product: ProductDetails) {
       ),
     },
     ...(product.collection
-      ? [{ label: "Línea", value: product.collection }]
+      ? [{ label: d.collection, value: product.collection }]
       : []),
     ...(product.perfumers.length > 0
       ? [
           {
-            label: product.perfumers.length > 1 ? "Perfumistas" : "Perfumista",
+            label: d.perfumers(product.perfumers.length),
             value: product.perfumers.join(", "),
           },
         ]
       : []),
-    ...(product.year ? [{ label: "Año", value: String(product.year) }] : []),
+    ...(product.year ? [{ label: d.year, value: String(product.year) }] : []),
     ...(product.concentration
       ? [
           {
-            label: "Concentración",
+            label: d.concentration,
             value: CONCENTRATION_LABELS[product.concentration],
           },
         ]
       : []),
     ...(product.gender
-      ? [{ label: "Género", value: GENDER_LABELS[product.gender] }]
+      ? [{ label: d.gender, value: GENDER_LABELS[product.gender] }]
       : []),
   ];
 
@@ -62,7 +65,7 @@ export function TechnicalDetails(product: ProductDetails) {
     <CollapsibleSection
       defaultOpenOnMobile
       className={CARD_SECTION_CLASS}
-      title={<h2 className={CARD_SECTION_TITLE_CLASS}>Ficha técnica</h2>}
+      title={<h2 className={CARD_SECTION_TITLE_CLASS}>{d.title}</h2>}
     >
       <dl className="mt-5 flex flex-col">
         {rows.map((row, index) => (

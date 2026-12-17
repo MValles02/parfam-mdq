@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import * as copy from "@/lib/copy/es";
 import { cn } from "@/lib/utils";
 import type { FilterOptions } from "@/lib/store/queries";
 import type { CatalogFilters } from "@/lib/store/filters";
@@ -12,11 +13,6 @@ import { CatalogPagination } from "./pagination";
 import { FilterPanel } from "./filter-panel";
 import { OrderSelect } from "./order-select";
 
-/** Spanish plural ending for "fragancia". */
-function pluralSuffix(count: number): string {
-  return count === 1 ? "" : "s";
-}
-
 const FALLBACK_TOTAL = (
   <span className="inline-block h-[1em] w-40 animate-pulse rounded-sm bg-muted align-middle" />
 );
@@ -24,10 +20,7 @@ const FALLBACK_TOTAL = (
 function Total({ filters }: { filters: CatalogFilters }): ReactNode {
   return (
     <Suspense fallback={FALLBACK_TOTAL}>
-      <CatalogResultCount
-        filters={filters}
-        format={(n) => `${n} fragancia${pluralSuffix(n)}`}
-      />
+      <CatalogResultCount filters={filters} format={copy.catalog.fragrances} />
     </Suspense>
   );
 }
@@ -88,10 +81,10 @@ export function CatalogSection({
               <FilterDrawer
                 filterOptions={filterOptions}
                 applyText={
-                  <Suspense fallback="Ver fragancias">
+                  <Suspense fallback={copy.common.seeFragrances}>
                     <CatalogResultCount
                       filters={filters}
-                      format={(n) => `Ver ${n} fragancia${pluralSuffix(n)}`}
+                      format={copy.catalog.seeFragrances}
                     />
                   </Suspense>
                 }
@@ -118,7 +111,7 @@ export function CatalogSection({
             </div>
             <div className="flex shrink-0 items-center gap-2.5">
               <span className="text-xs font-bold tracking-[0.12em] text-muted-foreground uppercase">
-                Ordenar
+                {copy.catalog.sortBy}
               </span>
               <OrderSelect className="min-w-[190px] rounded border-border bg-card py-2.5" />
             </div>

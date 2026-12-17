@@ -4,15 +4,12 @@ import {
   getContentPageBreadcrumbs,
 } from "@/components/store/content-page";
 import { JsonLd } from "@/components/store/json-ld";
+import { GUIDE_LINKS } from "@/components/store/navigation";
+import * as copy from "@/lib/copy/es";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import { cn, FOCUS_VISIBLE } from "@/lib/utils";
 
-const GUIDES = [
-  { href: "/presentaciones", label: "Frasco o decant" },
-  { href: "/concentraciones", label: "Concentraciones" },
-] as const;
-
-type GuidePath = (typeof GUIDES)[number]["href"];
+type GuidePath = (typeof GUIDE_LINKS)[number]["href"];
 
 /** Side navigation between the two guides; desktop only. */
 export function GuideNav({ current }: { current: GuidePath }) {
@@ -20,10 +17,10 @@ export function GuideNav({ current }: { current: GuidePath }) {
   // top-6 only leaves breathing room while the nav sticks.
   return (
     <nav
-      aria-label="En esta guía"
+      aria-label={copy.nav.guide}
       className="hidden flex-col lg:sticky lg:top-6 lg:flex lg:self-start"
     >
-      {GUIDES.map((guide) => (
+      {GUIDE_LINKS.map((guide) => (
         <Link
           key={guide.href}
           href={guide.href}

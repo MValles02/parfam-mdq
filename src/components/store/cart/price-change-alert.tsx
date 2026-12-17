@@ -3,6 +3,7 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { formatArsPrice } from "@/lib/catalog";
+import * as copy from "@/lib/copy/es";
 import type { PriceChange } from "@/lib/store/use-cart-reconciliation";
 
 /** Notice shown after reconciliation changed prices; shared by cart and checkout. */
@@ -17,7 +18,7 @@ export function PriceChangeAlert({
 
   return (
     <Alert variant="destructive">
-      <AlertTitle>Actualizamos algunos precios</AlertTitle>
+      <AlertTitle>{copy.cart.priceChanges.title}</AlertTitle>
       <AlertDescription>
         <ul className="flex flex-col gap-1">
           {changes.map((change) => (
@@ -26,7 +27,8 @@ export function PriceChangeAlert({
               <span className="line-through">
                 {formatArsPrice(change.previousPriceArs)}
               </span>{" "}
-              ahora {formatArsPrice(change.currentPriceArs)}
+              {copy.cart.priceChanges.now}{" "}
+              {formatArsPrice(change.currentPriceArs)}
             </li>
           ))}
         </ul>
@@ -37,7 +39,7 @@ export function PriceChangeAlert({
           className="mt-3"
           onClick={onDiscard}
         >
-          Entendido, continuar
+          {copy.cart.priceChanges.dismiss}
         </Button>
       </AlertDescription>
     </Alert>

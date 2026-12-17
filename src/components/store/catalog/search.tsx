@@ -7,10 +7,11 @@ import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn, FOCUS_VISIBLE } from "@/lib/utils";
 import { useCatalogFilters } from "./use-catalog-filters";
+import * as copy from "@/lib/copy/es";
 
 const DEBOUNCE_MS = 300;
 
-const SEARCH_LABEL = "Buscar fragancia o marca";
+const SEARCH_LABEL = copy.catalog.search.label;
 
 /**
  * The input keeps local state and writes to the URL after a debounce. This
@@ -63,7 +64,7 @@ export function CatalogSearch({
       {value !== "" && (
         <button
           type="button"
-          aria-label="Borrar búsqueda"
+          aria-label={copy.catalog.search.clear}
           onClick={() => setValue("")}
           className={cn(
             "absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground",

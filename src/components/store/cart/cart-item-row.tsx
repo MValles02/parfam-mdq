@@ -5,12 +5,9 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Minus, Plus, X } from "lucide-react";
 import { formatArsPrice } from "@/lib/catalog";
-import {
-  lineSubtotal,
-  MAX_ITEM_QUANTITY,
-  useCart,
-  type CartItem,
-} from "@/lib/cart";
+import { lineSubtotal, useCart, type CartItem } from "@/lib/cart";
+import * as copy from "@/lib/copy/es";
+import { MAX_ITEM_QUANTITY } from "@/lib/store/cart-limits";
 import { getProductPath } from "@/lib/store/links";
 
 /**
@@ -79,8 +76,8 @@ export function CartItemRow({
   function removeWithUndo() {
     const { qty, ...snapshot } = item;
     remove(item.variantId);
-    toast(`Quitaste ${item.productName}`, {
-      action: { label: "Deshacer", onClick: () => add(snapshot, qty) },
+    toast(copy.cart.removed(item.productName), {
+      action: { label: copy.cart.undo, onClick: () => add(snapshot, qty) },
     });
   }
   const productHref = getProductPath(item.productSlug);
@@ -110,7 +107,7 @@ export function CartItemRow({
           </div>
           <button
             type="button"
-            aria-label={`Quitar ${item.productName} del carrito`}
+            aria-label={copy.cart.remove(item.productName)}
             onClick={removeWithUndo}
             className="flex min-h-11 min-w-11 shrink-0 items-center justify-center p-1 text-muted-foreground hover:text-foreground"
           >
@@ -122,7 +119,7 @@ export function CartItemRow({
           <div className="flex items-center rounded border border-border bg-background">
             <button
               type="button"
-              aria-label="Quitar una unidad"
+              aria-label={copy.common.decreaseQuantity}
               onClick={() => updateQuantity(item.variantId, item.qty - 1)}
               disabled={item.qty <= 1}
               className="flex min-h-11 min-w-11 items-center justify-center p-2 text-muted-foreground disabled:opacity-40"
@@ -134,7 +131,7 @@ export function CartItemRow({
             </span>
             <button
               type="button"
-              aria-label="Agregar una unidad"
+              aria-label={copy.common.increaseQuantity}
               onClick={() => updateQuantity(item.variantId, item.qty + 1)}
               disabled={item.qty >= MAX_ITEM_QUANTITY}
               className="flex min-h-11 min-w-11 items-center justify-center p-2 disabled:opacity-40"

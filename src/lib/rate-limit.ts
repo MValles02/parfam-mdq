@@ -1,4 +1,5 @@
 import { LRUCache } from "lru-cache";
+import * as copy from "@/lib/copy/es";
 
 /**
  * In-memory rate limit. It works because the application has one replica. A
@@ -51,6 +52,11 @@ export function rateLimit(
 }
 
 /** Clears a key counter after a successful sign-in. */
+/** "Demasiados intentos…" for a `rateLimit` refusal, in whole minutes. */
+export function tooManyAttemptsMessage(retryAfterSeconds: number): string {
+  return copy.common.tooManyAttempts(Math.ceil(retryAfterSeconds / 60));
+}
+
 export function resetRateLimit(key: string): void {
   buckets.delete(key);
 }

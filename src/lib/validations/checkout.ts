@@ -3,14 +3,13 @@ import {
   parsePhoneNumberWithError,
 } from "libphonenumber-js";
 import { z } from "zod";
+import * as copy from "@/lib/copy/es";
+import { MAX_ITEM_QUANTITY } from "@/lib/store/cart-limits";
 
 /**
  * Checkout request contract shared by client and server. The client provides
  * feedback while the server enforces the real boundary; see AGENTS.md.
  */
-
-/** Mirrored by `MAX_ITEM_QUANTITY` in `src/lib/cart.ts` for the steppers. */
-const MAX_ITEM_QUANTITY = 99;
 
 /**
  * Real carts do not contain fifty distinct variants. The cap bounds the
@@ -33,9 +32,8 @@ export function withPhonePrefix(localNumber: string): string {
 }
 
 const PHONE_MIN_LENGTH = 6;
-const PHONE_TOO_SHORT_MESSAGE = "Ese teléfono no parece completo.";
-const PHONE_INVALID_MESSAGE =
-  "Revisá el teléfono: no parece un número argentino válido.";
+const PHONE_TOO_SHORT_MESSAGE = copy.checkout.errors.phoneShort;
+const PHONE_INVALID_MESSAGE = copy.checkout.errors.phoneInvalid;
 
 /** One cart line as the browser sends it: never a price or a name. */
 const cartItemSchema = z.object({
@@ -64,12 +62,12 @@ export const checkoutRequestSchema = z.object({
   customerName: z
     .string()
     .trim()
-    .min(2, "Poné tu nombre completo.")
-    .max(CUSTOMER_NAME_MAX_LENGTH, "Nombre muy largo."),
+    .min(2, copy.checkout.errors.nameShort)
+    .max(CUSTOMER_NAME_MAX_LENGTH, copy.checkout.errors.nameLong),
   customerPhone: phoneSchema,
   items: z
     .array(cartItemSchema)
-    .min(1, "Tu carrito está vacío.")
+    .min(1, copy.checkout.errors.emptyCart)
     .max(MAX_CART_LINES),
 });
 

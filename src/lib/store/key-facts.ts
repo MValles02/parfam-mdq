@@ -1,4 +1,6 @@
+import * as copy from "@/lib/copy/es";
 import {
+  DAYPART_LABELS,
   LONGEVITY_LABELS,
   SEASON_KEYS,
   SEASON_LABELS,
@@ -54,10 +56,10 @@ export function summarizeKeyFacts({
     day === null && night === null
       ? null
       : (day ?? 0) === (night ?? 0)
-        ? "Día y noche"
+        ? copy.product.facts.dayAndNight
         : (day ?? 0) > (night ?? 0)
-          ? "Día"
-          : "Noche";
+          ? DAYPART_LABELS.day
+          : DAYPART_LABELS.night;
 
   return {
     duration:

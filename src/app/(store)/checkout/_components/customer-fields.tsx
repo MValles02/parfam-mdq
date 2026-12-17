@@ -2,6 +2,7 @@ import type { Ref } from "react";
 import type { FieldError, UseFormRegisterReturn } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import * as copy from "@/lib/copy/es";
 import {
   CUSTOMER_NAME_MAX_LENGTH,
   PHONE_PREFIX,
@@ -18,10 +19,12 @@ export function CustomerNameField({
 }: FieldProps<"customerName">) {
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor="checkout-customer-name">Nombre y apellido</Label>
+      <Label htmlFor="checkout-customer-name">
+        {copy.checkout.fields.name}
+      </Label>
       <Input
         id="checkout-customer-name"
-        placeholder="Cómo te llamás"
+        placeholder={copy.checkout.fields.namePlaceholder}
         autoComplete="name"
         maxLength={CUSTOMER_NAME_MAX_LENGTH}
         className="h-auto py-3.5 text-base"
@@ -53,7 +56,9 @@ export function CustomerPhoneField({
 }: FieldProps<"customerPhone">) {
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor="checkout-customer-phone">Tu WhatsApp</Label>
+      <Label htmlFor="checkout-customer-phone">
+        {copy.checkout.fields.phone}
+      </Label>
       <div className="flex items-stretch overflow-hidden rounded border border-input has-[[aria-invalid=true]]:border-destructive">
         <span className="flex items-center border-r border-input bg-muted px-3 text-sm font-semibold whitespace-nowrap text-foreground sm:px-4">
           {PHONE_PREFIX}
@@ -61,7 +66,7 @@ export function CustomerPhoneField({
         <Input
           id="checkout-customer-phone"
           type="tel"
-          placeholder="223 123 4567"
+          placeholder={copy.checkout.fields.phonePlaceholder}
           autoComplete="tel-national"
           inputMode="tel"
           maxLength={20}
@@ -89,7 +94,7 @@ export function CustomerPhoneField({
           id="checkout-customer-phone-help"
           className="text-sm text-muted-foreground"
         >
-          Lo usamos solo para coordinar este pedido.
+          {copy.checkout.fields.phoneHelp}
         </p>
       )}
     </div>
@@ -104,7 +109,7 @@ export function CustomerPhoneField({
 export function HoneypotField({ ref }: { ref: Ref<HTMLInputElement> }) {
   return (
     <div className="absolute -left-[9999px]" aria-hidden="true" tabIndex={-1}>
-      <label htmlFor="checkout-company">Empresa</label>
+      <label htmlFor="checkout-company">{copy.checkout.fields.honeypot}</label>
       <input
         id="checkout-company"
         name="company"

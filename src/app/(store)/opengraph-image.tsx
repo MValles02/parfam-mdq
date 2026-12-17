@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { brandColors, siteDefaults } from "@/lib/site";
+import { brandColors, SITE_LOCALE, siteDefaults } from "@/lib/site";
 
 /**
  * Preview image for every shared store link.
@@ -76,7 +76,7 @@ export default async function Image() {
           paddingLeft: "0.45em",
         }}
       >
-        PERFUMERÍA
+        {siteDefaults.category.toLocaleUpperCase(SITE_LOCALE)}
       </div>
     </div>,
     {

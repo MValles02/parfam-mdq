@@ -1,4 +1,5 @@
 import { GENDER_LABELS } from "@/lib/catalog";
+import * as copy from "@/lib/copy/es";
 import { catalogHref } from "@/lib/store/filters";
 
 /**
@@ -13,14 +14,14 @@ export const GENDER_SHORTCUTS = (["MEN", "WOMEN", "UNISEX"] as const).map(
 );
 
 export const KIND_SHORTCUTS = [
-  { label: "Decants", href: catalogHref({ variantKind: "DECANT" }) },
+  { label: copy.nav.decants, href: catalogHref({ variantKind: "DECANT" }) },
   {
-    label: "Frascos enteros",
+    label: copy.nav.fullBottles,
     href: catalogHref({ variantKind: "FULL_BOTTLE" }),
   },
 ];
 
 export const LATEST_SHORTCUT = {
-  label: "Novedades",
+  label: copy.nav.latest,
   href: catalogHref({ sort: "latest" }),
 };

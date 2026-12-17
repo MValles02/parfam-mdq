@@ -1,10 +1,11 @@
 const BRAND_NAME = "ParfamMdq";
 const BRAND_TAGLINE = "No solo es un perfume";
+const BRAND_CATEGORY = "Perfumería";
 
 /**
  * Default brand values.
  *
- * `name` and `tagline` are fixed: `SiteSetting` has no columns for them, and
+ * `name`, `category` and `tagline` are fixed: `SiteSetting` has no columns for them, and
  * they cannot be edited from `/admin/configuracion` by brand-owner decision.
  *
  * `whatsapp`, `whatsappMessageTemplate`, `instagram`, `shippingInfo`,
@@ -15,7 +16,9 @@ const BRAND_TAGLINE = "No solo es un perfume";
  */
 export const siteDefaults = {
   name: BRAND_NAME,
-  legalName: `${BRAND_NAME} Perfumería`,
+  /** Logo subtitle and OG image line. */
+  category: BRAND_CATEGORY,
+  legalName: `${BRAND_NAME} ${BRAND_CATEGORY}`,
   tagline: BRAND_TAGLINE,
   seoTitle: `${BRAND_NAME} — ${BRAND_TAGLINE}`,
   description:

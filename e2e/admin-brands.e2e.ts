@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { waitForHydration } from "./hydration";
 
 const email = process.env.ADMIN_SEED_EMAIL;
 const password = process.env.ADMIN_SEED_PASSWORD;
@@ -18,7 +19,9 @@ test("admin sets a brand country inline", async ({ page }) => {
   // Unique per run so the spec stays re-runnable.
   const country = `Pais ${Date.now()}`;
   await page.goto("/admin/marcas?q=fixture-brand-a");
-  await page.getByLabel("País de fixture-brand-a").fill(country);
+  const countryInput = page.getByLabel("País de fixture-brand-a");
+  await waitForHydration(countryInput);
+  await countryInput.fill(country);
   await page.getByRole("button", { name: "Guardar" }).click();
   await expect(page.getByText("Marca actualizada.")).toBeVisible();
 

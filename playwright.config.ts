@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { randomInt } from "node:crypto";
-import { defineConfig } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 import { FAKE_SERVICES_ORIGIN } from "./e2e/fake-services-url";
 
 // Checkout and login are rate-limited in memory per client IP, read from the
@@ -34,6 +34,15 @@ export default defineConfig({
           ? { executablePath: process.env.CHROMIUM_PATH }
           : {},
       },
+    },
+    // Safari's engine on an iPhone viewport with touch: catches WebKit-only
+    // layout and JS bugs. Locally it runs after chromium, not beside it: both
+    // projects run the same specs on one DB, and admin-settings edits global
+    // state. CI runs each project on its own DB (E2E_PROJECT).
+    {
+      name: "mobile-safari",
+      dependencies: process.env.E2E_PROJECT ? [] : ["chromium"],
+      use: { ...devices["iPhone 15"] },
     },
   ],
   webServer: [

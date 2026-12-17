@@ -6,7 +6,7 @@ import { capitalize, getImageAlt } from "@/lib/store/display-names";
 import { ACTIVE_VARIANT_WHERE } from "@/lib/store/visibility";
 
 /**
- * The catalog and "Se parece a" product card: what to select for it and how
+ * The catalog and "similar perfumes" product card: what to select for it and how
  * a selected row becomes display-ready card data.
  */
 

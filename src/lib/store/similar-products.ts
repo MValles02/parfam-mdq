@@ -82,7 +82,7 @@ const getSimilarProductIds = unstable_cache(
 );
 
 /**
- * Fetches the "Se parece a" cards for one product, live (not through the
+ * Fetches the "similar perfumes" cards for one product, live (not through the
  * cached ranking, which only stores IDs). The visibility rule is re-applied
  * here so a product that became a draft or lost its last active variant
  * after the ranking was cached cannot still appear as a card.

@@ -39,7 +39,7 @@ Store and technical fragrance reference in one place: the visitor can learn abou
 
 ## Evidence on Hand
 
-- Real catalog and fragrance reference data (internal dataset, see docs/modules/reference-data.md).
+- Real catalog and fragrance reference data (internal dataset, see docs/reference-data.md).
 - No real testimonials yet; do not fabricate testimonials, reviews, customer counts or press.
 - No supplier or authenticity proof assets on hand.
 

@@ -36,11 +36,12 @@ export default defineConfig({
       },
     },
     // Safari's engine on an iPhone viewport with touch: catches WebKit-only
-    // layout and JS bugs. Runs after chromium, not beside it: both projects
-    // run the same specs on one DB, and admin-settings edits global state.
+    // layout and JS bugs. Locally it runs after chromium, not beside it: both
+    // projects run the same specs on one DB, and admin-settings edits global
+    // state. CI runs each project on its own DB (E2E_PROJECT).
     {
       name: "mobile-safari",
-      dependencies: ["chromium"],
+      dependencies: process.env.E2E_PROJECT ? [] : ["chromium"],
       use: { ...devices["iPhone 15"] },
     },
   ],

@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { FIXTURE_UNISEX } from "../scripts/lib/fixture-catalog";
+import { addToCart } from "./cart";
 
 test("checkout creates an order and shows the thank-you page", async ({
   page,
 }) => {
-  await page.goto(`/producto/${FIXTURE_UNISEX.slug}`);
-  await page.getByRole("button", { name: /^Agregar al carrito/ }).click();
+  await addToCart(page, FIXTURE_UNISEX.slug);
 
   await page.goto("/checkout");
   await page.getByLabel("Nombre y apellido").fill("E2E Prueba");
@@ -25,16 +25,14 @@ test("checkout creates an order and shows the thank-you page", async ({
 });
 
 test("checkout quantity stepper updates the total", async ({ page }) => {
-  await page.goto("/producto/fixture-eau-de-prueba-unisex");
-  await page.getByRole("button", { name: /^Agregar al carrito/ }).click();
+  await addToCart(page, FIXTURE_UNISEX.slug);
   await page.goto("/checkout");
   await page.getByRole("button", { name: "Agregar una unidad" }).click();
   await expect(page.getByText(/50\.000/).first()).toBeVisible();
 });
 
 test("checkout validates name and phone before sending", async ({ page }) => {
-  await page.goto("/producto/fixture-eau-de-prueba-unisex");
-  await page.getByRole("button", { name: /^Agregar al carrito/ }).click();
+  await addToCart(page, FIXTURE_UNISEX.slug);
 
   await page.goto("/checkout");
   await page.getByLabel("Tu WhatsApp").fill("123");

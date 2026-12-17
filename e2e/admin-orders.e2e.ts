@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { FIXTURE_UNISEX } from "../scripts/lib/fixture-catalog";
+import { addToCart } from "./cart";
 
 const email = process.env.ADMIN_SEED_EMAIL;
 const password = process.env.ADMIN_SEED_PASSWORD;
@@ -12,8 +14,7 @@ test("admin opens a pending order, confirms it and finds it under confirmados", 
   );
 
   // Create an order through the real checkout, as the store does.
-  await page.goto("/producto/fixture-eau-de-prueba-unisex");
-  await page.getByRole("button", { name: /^Agregar al carrito/ }).click();
+  await addToCart(page, FIXTURE_UNISEX.slug);
   await page.goto("/checkout");
   await page.getByLabel("Nombre y apellido").fill("E2E Pedidos");
   await page.getByLabel("Tu WhatsApp").fill("223 555 0101");

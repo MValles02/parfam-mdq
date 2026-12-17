@@ -8,6 +8,7 @@ import type { EditableProduct } from "@/lib/admin/products";
 import { getProductPath } from "@/lib/store/links";
 import { cn } from "@/lib/utils";
 import { ADMIN_PRODUCTS_PATH } from "../paths";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Sticky header of the product form: breadcrumb, title and status of the
@@ -41,7 +42,7 @@ export function FormActionBar({
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="text-xs text-muted-foreground">
             <Link href={ADMIN_PRODUCTS_PATH} className="hover:text-foreground">
-              Productos
+              {copy.admin.products.title}
             </Link>
             {` / ${product.brand.name}`}
           </p>
@@ -57,18 +58,18 @@ export function FormActionBar({
                   : "border-border bg-muted text-muted-foreground",
               )}
             >
-              {isPublished ? "Publicado" : "Borrador"}
+              {copy.labels.productStatus[isPublished ? "PUBLISHED" : "DRAFT"]}
             </span>
             {isDirty ? (
               <span className="text-xs text-muted-foreground">
-                Cambios sin guardar
+                {copy.admin.unsaved}
               </span>
             ) : null}
           </div>
         </div>
       ) : (
         <span className="text-xs text-muted-foreground">
-          {isDirty ? "Cambios sin guardar" : ""}
+          {isDirty ? copy.admin.unsaved : ""}
         </span>
       )}
 
@@ -82,7 +83,7 @@ export function FormActionBar({
                 rel="noreferrer noopener"
               >
                 <Eye className="size-4" />
-                Vista previa
+                {copy.admin.products.preview}
               </Link>
             </Button>
           ) : null}
@@ -101,7 +102,7 @@ export function FormActionBar({
             ) : (
               <Save className="size-4" />
             )}
-            Guardar
+            {copy.admin.save}
           </Button>
           {isPublished ? (
             <Button
@@ -110,7 +111,7 @@ export function FormActionBar({
               disabled={isSaveDisabled}
               onClick={() => saveAction(ProductStatus.DRAFT)}
             >
-              Pasar a borrador
+              {copy.admin.products.toDraft}
             </Button>
           ) : (
             <Button
@@ -123,7 +124,7 @@ export function FormActionBar({
               ) : (
                 <Send className="size-4" />
               )}
-              Publicar
+              {copy.admin.products.publish}
             </Button>
           )}
         </div>

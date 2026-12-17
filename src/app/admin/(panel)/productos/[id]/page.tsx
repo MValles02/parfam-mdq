@@ -4,13 +4,14 @@ import { getProductForEdit, listAccords } from "@/lib/admin/products";
 import { isR2Configured } from "@/lib/r2";
 import { env } from "@/lib/env";
 import { ProductForm } from "../_components/product-form";
+import * as copy from "@/lib/copy/es";
 
 export async function generateMetadata(
   props: PageProps<"/admin/productos/[id]">,
 ): Promise<Metadata> {
   const { id } = await props.params;
   const product = await getProductForEdit(id);
-  return { title: product ? product.name : "Producto" };
+  return { title: product ? product.name : copy.admin.products.one };
 }
 
 export default async function Page(props: PageProps<"/admin/productos/[id]">) {

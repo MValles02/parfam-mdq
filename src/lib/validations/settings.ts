@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { phoneSchema } from "@/lib/validations/checkout";
 import { optionalText } from "@/lib/validations/product";
+import * as copy from "@/lib/copy/es";
 
 const instagramHandle = z
   .string()
   .trim()
-  .max(60, "No puede superar los 60 caracteres.")
+  .max(60, copy.admin.maxChars(60))
   // The administrator may enter "@parfam_mdq" or "parfam_mdq". Storage omits
   // the at sign because the display component supplies it.
   .transform((v) => v.replace(/^@/, ""))
@@ -23,8 +24,8 @@ export const settingsSchema = z.object({
   whatsappMessageTemplate: z
     .string()
     .trim()
-    .min(1, "Escribí la plantilla del mensaje.")
-    .max(2000, "La plantilla es muy larga."),
+    .min(1, copy.admin.settings.templateMissing)
+    .max(2000, copy.admin.settings.templateLong),
   instagramHandle,
   shippingInfo: optionalText(300),
   seoDefaultTitle: optionalText(70),

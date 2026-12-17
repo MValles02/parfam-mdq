@@ -7,13 +7,9 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // Storefront UI copy lives in src/lib/copy/es.ts.
-    files: [
-      "src/app/(store)/**/*.tsx",
-      "src/components/store/**/*.tsx",
-      "src/app/icon.tsx",
-      "src/app/not-found.tsx",
-    ],
+    // UI copy lives in src/lib/copy/es.ts; shadcn primitives are vendored.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/components/ui/**"],
     plugins: { parfam },
     rules: { "parfam/no-literal-text": "error" },
   },

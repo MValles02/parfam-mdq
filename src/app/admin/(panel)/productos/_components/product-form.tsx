@@ -33,6 +33,7 @@ import { SeoStep } from "./seo-step";
 import { Step } from "./step";
 import { useReferenceAdoption } from "./use-reference-adoption";
 import { VariantEditor } from "./variant-editor";
+import * as copy from "@/lib/copy/es";
 
 export function ProductForm({
   product,
@@ -104,8 +105,8 @@ export function ProductForm({
 
       toast.success(
         status === ProductStatus.PUBLISHED
-          ? "Producto publicado."
-          : "Borrador guardado.",
+          ? copy.admin.products.published
+          : copy.admin.products.draftSaved,
       );
       // Navigation remounts the form with persisted IDs for newly created
       // variants and images, preventing duplicate rows on the next save.
@@ -159,8 +160,8 @@ export function ProductForm({
               <div id="precios" className="scroll-mt-24">
                 <Step
                   number={3}
-                  title="Presentaciones y precios"
-                  description="No hay stock: si algo no está disponible, lo desactivás y deja de verse en la tienda."
+                  title={copy.admin.products.variants.title}
+                  description={copy.admin.products.variants.description}
                 >
                   <VariantEditor
                     control={control}
@@ -174,8 +175,8 @@ export function ProductForm({
               <div id="fotos" className="scroll-mt-24">
                 <Step
                   number={4}
-                  title="Fotos"
-                  description="Fotos propias. Las imágenes de Fragrantica son referencia interna y no se publican."
+                  title={copy.admin.products.images.title}
+                  description={copy.admin.products.images.description}
                 >
                   <Controller
                     control={control}
@@ -207,7 +208,7 @@ export function ProductForm({
             </>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Buscá la fragancia arriba para arrancar, o cargala a mano.
+              {copy.admin.products.start}
             </p>
           )}
         </div>

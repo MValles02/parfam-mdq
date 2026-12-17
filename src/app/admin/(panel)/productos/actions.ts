@@ -35,13 +35,14 @@ import {
   verifyReferencedRows,
   writeProduct,
 } from "./product-persistence";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Every action in this file begins with `requireAdmin()`. A Server Action is a
  * public POST endpoint, so the /admin layout does not protect it.
  */
 
-const PRODUCT_NOT_FOUND_MESSAGE = "Ese producto ya no existe.";
+const PRODUCT_NOT_FOUND_MESSAGE = copy.admin.products.errors.productGone;
 
 /** Suggestions returned by each autocomplete search (notes, perfumers, brands). */
 const VOCABULARY_SEARCH_LIMIT = 20;
@@ -151,10 +152,7 @@ export async function adoptReferenceAction(
 ): Promise<ActionResult<AdoptableReference>> {
   await requireAdmin();
   const ref = await getReferenceForAdoption(id);
-  if (!ref)
-    return actionFailure(
-      "Esa fragancia ya no está en el catálogo de referencia.",
-    );
+  if (!ref) return actionFailure(copy.admin.products.errors.referenceGone);
   return { ok: true, data: ref };
 }
 
@@ -194,11 +192,11 @@ export async function createNoteAction(
   await requireAdmin();
   const parsedName = z.string().trim().min(2).max(80).safeParse(name);
   if (!parsedName.success)
-    return actionFailure("El nombre de la nota es muy corto.");
+    return actionFailure(copy.admin.products.errors.noteTooShort);
 
   const cleanName = parsedName.data;
   const slug = toSlug(cleanName);
-  if (!slug) return actionFailure("Ese nombre no sirve como nota.");
+  if (!slug) return actionFailure(copy.admin.products.errors.noteInvalid);
 
   // Admin-created notes use Spanish. Keeping nameEn equal preserves the
   // fallback without leaving the field empty, and family reuses the slug
@@ -244,11 +242,11 @@ export async function createPerfumerAction(
   await requireAdmin();
   const parsedName = z.string().trim().min(2).max(120).safeParse(name);
   if (!parsedName.success)
-    return actionFailure("El nombre del perfumista es muy corto.");
+    return actionFailure(copy.admin.products.errors.perfumerTooShort);
 
   const cleanName = parsedName.data;
   const slug = toSlug(cleanName);
-  if (!slug) return actionFailure("Ese nombre no sirve como perfumista.");
+  if (!slug) return actionFailure(copy.admin.products.errors.perfumerInvalid);
 
   const perfumer = await prisma.perfumer.upsert({
     where: { slug },
@@ -285,7 +283,7 @@ export async function saveProduct(
   const parsedInput = productSchema.safeParse(input);
   if (!parsedInput.success) {
     return actionFailure(
-      "Revisá los campos marcados.",
+      copy.admin.checkFields,
       fieldErrors(parsedInput.error),
     );
   }
@@ -337,12 +335,10 @@ export async function changeProductStatus(
     });
     if (!product) return actionFailure(PRODUCT_NOT_FOUND_MESSAGE);
     if (product.variants.length === 0) {
-      return actionFailure(
-        "No tiene ninguna presentación activa: no se puede publicar.",
-      );
+      return actionFailure(copy.admin.products.errors.noActiveVariant);
     }
     if (!product.description) {
-      return actionFailure("Le falta la descripción: no se puede publicar.");
+      return actionFailure(copy.admin.products.errors.noDescription);
     }
   }
 
@@ -370,13 +366,13 @@ export async function updateVariantPrice(
   await requireAdmin();
 
   const parsed = variantPriceSchema.safeParse({ variantId, priceArs });
-  if (!parsed.success) return actionFailure("Revisá el precio.");
+  if (!parsed.success) return actionFailure(copy.admin.products.checkPrice);
 
   const variant = await prisma.productVariant.findUnique({
     where: { id: parsed.data.variantId },
     select: variantProductSelect,
   });
-  if (!variant) return actionFailure("Esa presentación ya no existe.");
+  if (!variant) return actionFailure(copy.admin.products.errors.variantGone);
 
   await prisma.productVariant.update({
     where: { id: parsed.data.variantId },
@@ -395,13 +391,13 @@ export async function setVariantActive(
   await requireAdmin();
 
   const parsed = variantActiveSchema.safeParse({ variantId, isActive });
-  if (!parsed.success) return actionFailure("Datos inválidos.");
+  if (!parsed.success) return actionFailure(copy.admin.invalidData);
 
   const variant = await prisma.productVariant.findUnique({
     where: { id: parsed.data.variantId },
     select: variantProductSelect,
   });
-  if (!variant) return actionFailure("Esa presentación ya no existe.");
+  if (!variant) return actionFailure(copy.admin.products.errors.variantGone);
 
   // A published product must keep one purchasable variant, as in the form.
   // The check and the write share a transaction so they cannot interleave
@@ -428,9 +424,7 @@ export async function setVariantActive(
     return false;
   });
   if (isLastActive) {
-    return actionFailure(
-      "Es la única presentación activa de un producto publicado: pasalo a borrador primero.",
-    );
+    return actionFailure(copy.admin.products.errors.lastActiveVariant);
   }
   revalidatePath(ADMIN_PRODUCTS_PATH);
   revalidatePath(getAdminProductPath(variant.productId));

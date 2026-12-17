@@ -3,6 +3,9 @@
 import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import * as copy from "@/lib/copy/es";
+
+const text = copy.admin.orders;
 
 export function CopyPhoneButton({ phone }: { phone: string }) {
   return (
@@ -12,14 +15,14 @@ export function CopyPhoneButton({ phone }: { phone: string }) {
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(phone);
-          toast.success("Teléfono copiado.");
+          toast.success(text.phoneCopied);
         } catch {
-          toast.error("No se pudo copiar el teléfono.");
+          toast.error(text.phoneCopyFailed);
         }
       }}
     >
       <Copy />
-      Copiar teléfono
+      {text.copyPhone}
     </Button>
   );
 }

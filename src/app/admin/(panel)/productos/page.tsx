@@ -11,14 +11,23 @@ import { FilterTabs } from "@/components/admin/filter-tabs";
 import { ProductCards } from "./_components/product-cards";
 import { ProductsTable } from "./_components/products-table";
 import { NEW_ADMIN_PRODUCT_PATH } from "./paths";
+import * as copy from "@/lib/copy/es";
 
-export const metadata: Metadata = { title: "Productos" };
+const text = copy.admin.products;
+
+export const metadata: Metadata = { title: text.title };
 
 /** `estado` tabs, in display order; ids match `PRODUCT_ESTADO_VALUES`. */
 const STATUS_FILTER_OPTIONS = [
-  { id: "todos", label: "Todos" },
-  { id: "publicados", label: "Publicados" },
-  { id: "borradores", label: "Borradores" },
+  { id: "todos", label: copy.admin.all },
+  {
+    id: "publicados",
+    label: copy.admin.plural(copy.labels.productStatus.PUBLISHED),
+  },
+  {
+    id: "borradores",
+    label: copy.admin.plural(copy.labels.productStatus.DRAFT),
+  },
 ];
 
 function NewProductButton() {
@@ -26,7 +35,7 @@ function NewProductButton() {
     <Button asChild>
       <Link href={NEW_ADMIN_PRODUCT_PATH}>
         <Plus />
-        Nuevo producto
+        {text.new}
       </Link>
     </Button>
   );
@@ -47,8 +56,8 @@ export default async function Page(props: PageProps<"/admin/productos">) {
   return (
     <>
       <PageHeader
-        title="Productos"
-        description={`${published} publicados · ${drafts} en borrador`}
+        title={text.title}
+        description={text.summary(published, drafts)}
         action={<NewProductButton />}
       />
 
@@ -61,18 +70,16 @@ export default async function Page(props: PageProps<"/admin/productos">) {
           />
           <div className="flex items-center gap-3">
             <span className="text-sm text-muted-foreground">
-              {rows.length} de {total}
+              {copy.admin.shownOf(rows.length, total)}
             </span>
-            <AdminSearch placeholder="Buscar producto o marca" />
+            <AdminSearch placeholder={text.search} />
           </div>
         </div>
 
         {rows.length === 0 ? (
           <EmptyState
             message={
-              hasActiveFilters
-                ? "No hay productos que coincidan con la búsqueda."
-                : "Todavía no cargaste ningún producto."
+              hasActiveFilters ? copy.admin.noMatches(text.things) : text.none
             }
           >
             <NewProductButton />
@@ -83,9 +90,7 @@ export default async function Page(props: PageProps<"/admin/productos">) {
               <ProductsTable rows={rows} />
             </div>
             <div className="flex flex-col gap-3 md:hidden">
-              <p className="text-xs text-muted-foreground">
-                Tocá un precio para cambiarlo.
-              </p>
+              <p className="text-xs text-muted-foreground">{text.tapPrice}</p>
               <ProductCards rows={rows} />
             </div>
           </>

@@ -4,8 +4,9 @@ import { getEditableSettings } from "@/lib/admin/settings";
 import { SITE_URL } from "@/lib/seo";
 import { siteDefaults } from "@/lib/site";
 import { SettingsForm } from "./_components/settings-form";
+import * as copy from "@/lib/copy/es";
 
-export const metadata: Metadata = { title: "Configuración" };
+export const metadata: Metadata = { title: copy.admin.settings.title };
 
 export default async function SettingsPage() {
   const settings = await getEditableSettings();
@@ -13,8 +14,8 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader
-        title="Configuración"
-        description="Número de WhatsApp, textos de la marca y redes."
+        title={copy.admin.settings.title}
+        description={copy.admin.settings.lead}
       />
       <div className="p-4 sm:p-8">
         <SettingsForm

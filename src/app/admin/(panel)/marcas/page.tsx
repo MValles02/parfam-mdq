@@ -6,8 +6,11 @@ import { loadBrandListParams } from "@/lib/admin/brand-list-params";
 import { AdminSearch } from "@/components/admin/admin-search";
 import { EmptyState } from "@/components/admin/empty-state";
 import { BrandsTable } from "./_components/brands-table";
+import * as copy from "@/lib/copy/es";
 
-export const metadata: Metadata = { title: "Marcas" };
+const text = copy.admin.brands;
+
+export const metadata: Metadata = { title: text.title };
 
 export default async function BrandsPage(props: PageProps<"/admin/marcas">) {
   // `filtro` is the user-facing Spanish querystring name; `listBrands` calls
@@ -22,19 +25,15 @@ export default async function BrandsPage(props: PageProps<"/admin/marcas">) {
   return (
     <>
       <PageHeader
-        title="Marcas"
-        description="El dataset trae la marca en formato slug (lancome, jean-paul-gaultier): corregí acá el nombre que se muestra en la tienda."
-        action={<AdminSearch placeholder="Buscar marca o slug" />}
+        title={text.title}
+        description={text.lead}
+        action={<AdminSearch placeholder={text.search} />}
       />
 
       <div className="flex flex-col gap-4 p-8 pt-6">
         {uncorrected > 0 || filtro === "sin-corregir" ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-warning-foreground/30 bg-warning px-4 py-3 text-sm text-warning-foreground">
-            <span>
-              {uncorrected}{" "}
-              {uncorrected === 1 ? "marca muestra" : "marcas muestran"} el slug
-              en lugar del nombre.
-            </span>
+            <span>{text.uncorrected(uncorrected)}</span>
             <Link
               href={
                 filtro === "sin-corregir"
@@ -43,7 +42,7 @@ export default async function BrandsPage(props: PageProps<"/admin/marcas">) {
               }
               className="font-semibold underline"
             >
-              {filtro === "sin-corregir" ? "Ver todas" : "Ver solo esas"}
+              {filtro === "sin-corregir" ? text.showAll : text.showOnly}
             </Link>
           </div>
         ) : null}
@@ -52,8 +51,8 @@ export default async function BrandsPage(props: PageProps<"/admin/marcas">) {
           <EmptyState
             message={
               q.trim() || filtro === "sin-corregir"
-                ? "No hay marcas que coincidan con la búsqueda."
-                : "Todavía no hay productos con marca asignada."
+                ? copy.admin.noMatches(text.things)
+                : text.none
             }
           />
         ) : (

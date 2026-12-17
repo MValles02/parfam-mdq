@@ -26,31 +26,33 @@ import {
   type SettingsFormValues,
 } from "@/lib/validations/settings";
 import { saveSettings } from "../actions";
+import * as copy from "@/lib/copy/es";
 
 /** Without either of these, the WhatsApp message omits the order detail. */
 const ITEMS_PLACEHOLDER = "{{items}}";
 const TOTAL_PLACEHOLDER = "{{total}}";
 
+const text = copy.admin.settings;
+
 const PLACEHOLDERS = [
-  ["{{marca}}", "Nombre de la marca"],
-  [ITEMS_PLACEHOLDER, "Cada producto del pedido, uno por línea"],
-  [TOTAL_PLACEHOLDER, "Total del pedido"],
-  ["{{nombre}}", "Nombre del cliente"],
-  ["{{numero}}", "Número de pedido, ej. PM-0001"],
+  ["{{marca}}", text.placeholders.brand],
+  [ITEMS_PLACEHOLDER, text.placeholders.items],
+  [TOTAL_PLACEHOLDER, text.placeholders.total],
+  ["{{nombre}}", text.placeholders.name],
+  ["{{numero}}", text.placeholders.number],
 ] as const;
 
+const [sampleDecant, sampleBottle] = text.sample.items;
 const SAMPLE_ITEMS = [
   {
-    brandName: "Casa Ejemplo",
-    productName: "Eau de Prueba",
-    variantLabel: "Decant 10 ml",
+    brandName: text.sample.brand,
+    ...sampleDecant,
     qty: 2,
     subtotalArs: "24000",
   },
   {
-    brandName: "Casa Ejemplo",
-    productName: "Noche Clara",
-    variantLabel: "Frasco entero",
+    brandName: text.sample.brand,
+    ...sampleBottle,
     qty: 1,
     subtotalArs: "98000",
   },
@@ -102,7 +104,7 @@ export function SettingsForm({
   const preview = buildOrderMessage({
     template: messageTemplate ?? "",
     brand: brandName,
-    customerName: "Lucía Pérez",
+    customerName: text.sample.customer,
     orderNumber: "PM-0046",
     items: SAMPLE_ITEMS,
     totalArs: "122000",
@@ -116,7 +118,7 @@ export function SettingsForm({
         toast.error(result.message);
         return;
       }
-      toast.success("Configuración guardada.");
+      toast.success(text.saved);
       reset(getValues());
       setIsSaved(true);
       router.refresh();
@@ -140,13 +142,15 @@ export function SettingsForm({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-6">
           <section className="flex flex-col gap-5 rounded border border-border bg-card p-5">
-            <h2 className="text-sm font-bold tracking-[-0.01em]">WhatsApp</h2>
+            <h2 className="text-sm font-bold tracking-[-0.01em]">
+              {text.whatsapp}
+            </h2>
 
             <Field
-              label="Número"
+              label={text.number}
               htmlFor="whatsappNumber"
               error={errors.whatsappNumber?.message}
-              hint="Con código de país y de área, ej. +54 9 223 616 3910."
+              hint={text.numberHint}
             >
               <Input
                 id="whatsappNumber"
@@ -157,7 +161,7 @@ export function SettingsForm({
             </Field>
 
             <Field
-              label="Plantilla del mensaje"
+              label={text.template}
               htmlFor="whatsappMessageTemplate"
               error={errors.whatsappMessageTemplate?.message}
             >
@@ -172,7 +176,7 @@ export function SettingsForm({
 
             <div className="rounded-md border bg-muted/40 p-3.5 text-xs text-muted-foreground">
               <p className="mb-2 font-semibold text-foreground">
-                Variables disponibles (tocá una para agregarla)
+                {text.placeholdersTitle}
               </p>
               <ul className="flex flex-col gap-1">
                 {PLACEHOLDERS.map(([tag, desc]) => (
@@ -193,27 +197,23 @@ export function SettingsForm({
             {isMissingOrderDetail ? (
               <Alert>
                 <AlertTitle>
-                  La plantilla no tiene {ITEMS_PLACEHOLDER} ni{" "}
-                  {TOTAL_PLACEHOLDER}
+                  {text.missingDetail(ITEMS_PLACEHOLDER, TOTAL_PLACEHOLDER)}
                 </AlertTitle>
-                <AlertDescription>
-                  El pedido se crea igual, pero el mensaje de WhatsApp no va a
-                  mostrar el detalle. Si fue sin querer, agregalos de nuevo.
-                </AlertDescription>
+                <AlertDescription>{text.missingDetailBody}</AlertDescription>
               </Alert>
             ) : null}
           </section>
 
           <section className="flex flex-col gap-5 rounded border border-border bg-card p-5">
             <h2 className="text-sm font-bold tracking-[-0.01em]">
-              Redes sociales
+              {text.social}
             </h2>
 
             <Field
-              label="Instagram"
+              label={text.instagram}
               htmlFor="instagramHandle"
               error={errors.instagramHandle?.message}
-              hint="Sin arroba, ej. parfam_mdq"
+              hint={text.instagramHint}
             >
               <InputGroup>
                 <InputGroupAddon>
@@ -229,13 +229,15 @@ export function SettingsForm({
           </section>
 
           <section className="flex flex-col gap-5 rounded border border-border bg-card p-5">
-            <h2 className="text-sm font-bold tracking-[-0.01em]">Tienda</h2>
+            <h2 className="text-sm font-bold tracking-[-0.01em]">
+              {text.store}
+            </h2>
 
             <Field
-              label="Info de envío"
+              label={text.shipping}
               htmlFor="shippingInfo"
               error={errors.shippingInfo?.message}
-              hint="Se muestra en el checkout, Cómo comprar, Contacto y la pantalla de gracias."
+              hint={text.shippingHint}
             >
               <Textarea
                 id="shippingInfo"
@@ -247,13 +249,13 @@ export function SettingsForm({
           </section>
 
           <section className="flex flex-col gap-5 rounded border border-border bg-card p-5">
-            <h2 className="text-sm font-bold tracking-[-0.01em]">SEO</h2>
+            <h2 className="text-sm font-bold tracking-[-0.01em]">{text.seo}</h2>
 
             <Field
-              label="Título por defecto"
+              label={text.seoTitle}
               htmlFor="seoDefaultTitle"
               error={errors.seoDefaultTitle?.message}
-              hint={`${title.length}/70 · El que usan Google y las redes en cualquier página que no defina uno propio.`}
+              hint={text.seoTitleHint(title.length)}
             >
               <Input
                 id="seoDefaultTitle"
@@ -263,7 +265,7 @@ export function SettingsForm({
             </Field>
 
             <Field
-              label="Descripción por defecto"
+              label={text.seoDescription}
               htmlFor="seoDefaultDescription"
               error={errors.seoDefaultDescription?.message}
               hint={`${description.length}/180`}
@@ -279,21 +281,21 @@ export function SettingsForm({
             <div className="flex flex-col gap-0.5 rounded-md border bg-muted/40 p-3.5">
               <span className="text-xs text-muted-foreground">{siteHost}</span>
               <span className="text-base font-medium break-words text-foreground">
-                {title || "Sin título"}
+                {title || text.noTitle}
               </span>
               <span className="text-sm break-words text-muted-foreground">
-                {description || "Sin descripción"}
+                {description || text.noDescription}
               </span>
             </div>
           </section>
         </div>
 
         <aside
-          aria-label="Vista previa del mensaje"
+          aria-label={text.preview}
           className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-6 lg:self-start"
         >
           <h2 className="text-sm font-bold tracking-[-0.01em]">
-            Así lo recibís
+            {text.previewTitle}
           </h2>
           <div className="rounded border border-border bg-card p-4">
             <p
@@ -303,7 +305,7 @@ export function SettingsForm({
               {preview}
             </p>
             <p className="mt-3 text-xs text-muted-foreground">
-              a wa.me/{(whatsappNumber ?? "").replace(/\D/g, "")}
+              {text.previewTo((whatsappNumber ?? "").replace(/\D/g, ""))}
             </p>
           </div>
         </aside>
@@ -312,7 +314,7 @@ export function SettingsForm({
       {formState.isDirty ? (
         <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 rounded border border-border bg-card p-3 shadow-sm">
           <span className="text-sm text-muted-foreground">
-            Cambios sin guardar
+            {copy.admin.unsaved}
           </span>
           <div className="flex gap-2">
             <Button
@@ -321,7 +323,7 @@ export function SettingsForm({
               disabled={isSaving}
               onClick={() => reset(settings)}
             >
-              Descartar
+              {copy.admin.discard}
             </Button>
             <Button type="submit" disabled={isSaving} className="gap-2">
               {isSaving ? (
@@ -329,13 +331,13 @@ export function SettingsForm({
               ) : (
                 <Save className="size-4" />
               )}
-              Guardar
+              {copy.admin.save}
             </Button>
           </div>
         </div>
       ) : isSaved ? (
         <p role="status" className="text-sm text-success-foreground">
-          Guardado
+          {copy.admin.saved}
         </p>
       ) : null}
     </form>

@@ -14,10 +14,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { MAX_IMAGE_BYTES } from "@/lib/image-type";
+import { EXTENSION_BY_CONTENT_TYPE, MAX_IMAGE_BYTES } from "@/lib/image-type";
 import { cn } from "@/lib/utils";
 import { deleteUploadedImage, requestUploadUrl } from "../image-actions";
 import { removeImageAt, type ProductImageItem } from "./image-list";
+import * as copy from "@/lib/copy/es";
 
 /** Mirrors `EXTENSION_BY_CONTENT_TYPE` (`src/lib/image-type.ts`), which
  * `requestUploadUrl` enforces, so rejected MIME types do not appear to upload
@@ -28,6 +29,14 @@ const ACCEPT: Accept = {
   "image/webp": [".webp"],
   "image/avif": [".avif"],
 };
+
+/** "JPG, PNG, WEBP o AVIF · hasta 8 MB por foto", from the upload limits. */
+const UPLOAD_HINT = copy.admin.products.images.formats(
+  new Intl.ListFormat("es-AR", { type: "disjunction" }).format(
+    Object.values(EXTENSION_BY_CONTENT_TYPE).map((ext) => ext.toUpperCase()),
+  ),
+  MAX_IMAGE_BYTES / 1024 ** 2,
+);
 
 type UploadInProgress = {
   id: string;
@@ -148,7 +157,7 @@ export function ImagePanel(props: {
 
         onUploadComplete(request.data.storageKey);
       } catch {
-        toast.error(`No pudimos subir "${file.name}". Probá de nuevo.`);
+        toast.error(copy.admin.products.images.uploadFailed(file.name));
       } finally {
         setUploads((previousUploads) =>
           previousUploads.filter((upload) => upload.id !== localId),
@@ -161,8 +170,12 @@ export function ImagePanel(props: {
   const onDrop = useCallback(
     (acceptedFiles: File[], rejectedFiles: FileRejection[]) => {
       for (const rejection of rejectedFiles) {
-        const reason = rejection.errors[0]?.message ?? "archivo inválido";
-        toast.error(`"${rejection.file.name}" no se pudo agregar: ${reason}`);
+        toast.error(
+          copy.admin.products.images.rejected(
+            rejection.file.name,
+            rejection.errors[0]?.message,
+          ),
+        );
       }
       for (const file of acceptedFiles) {
         void uploadFile(file);
@@ -226,10 +239,7 @@ export function ImagePanel(props: {
       {isR2Configured === false ? (
         <div className="flex items-center gap-3 rounded border border-dashed border-border bg-muted px-4 py-6 text-sm text-muted-foreground">
           <ImageOff className="size-5 shrink-0" />
-          <span>
-            La subida de fotos se habilita cuando estén las credenciales de
-            Cloudflare R2.
-          </span>
+          <span>{copy.admin.products.images.r2Missing}</span>
         </div>
       ) : (
         <div
@@ -243,11 +253,9 @@ export function ImagePanel(props: {
           <input {...getInputProps()} />
           <UploadCloud className="size-6 text-muted-foreground" />
           <p className="text-sm font-medium">
-            Arrastrá las fotos acá o hacé click para elegirlas
+            {copy.admin.products.images.drop}
           </p>
-          <p className="text-xs text-muted-foreground">
-            JPG, PNG, WEBP o AVIF · hasta 8 MB por foto
-          </p>
+          <p className="text-xs text-muted-foreground">{UPLOAD_HINT}</p>
         </div>
       )}
 
@@ -255,7 +263,7 @@ export function ImagePanel(props: {
         <div className="flex items-center gap-3 rounded border border-border bg-card px-3 py-2 text-xs">
           <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
           <span className="flex-1 truncate">
-            Importando foto de referencia…
+            {copy.admin.products.images.importing}
           </span>
         </div>
       )}
@@ -292,7 +300,7 @@ export function ImagePanel(props: {
                 {image.isPrimary && (
                   <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">
                     <Star className="size-3 fill-current" />
-                    Principal
+                    {copy.admin.products.images.main}
                   </span>
                 )}
 
@@ -303,7 +311,7 @@ export function ImagePanel(props: {
                     size="icon-xs"
                     disabled={index === 0}
                     onClick={() => moveImage(index, -1)}
-                    aria-label="Mover a la izquierda"
+                    aria-label={copy.admin.products.images.moveLeft}
                   >
                     <ArrowLeft />
                   </Button>
@@ -314,7 +322,7 @@ export function ImagePanel(props: {
                       variant="ghost"
                       size="icon-xs"
                       onClick={() => setPrimaryImage(index)}
-                      aria-label="Marcar como principal"
+                      aria-label={copy.admin.products.images.markMain}
                     >
                       <Star />
                     </Button>
@@ -326,7 +334,7 @@ export function ImagePanel(props: {
                     size="icon-xs"
                     disabled={isDeleting}
                     onClick={() => void removeImage(index)}
-                    aria-label="Eliminar imagen"
+                    aria-label={copy.admin.products.images.remove}
                   >
                     {isDeleting ? (
                       <Loader2 className="animate-spin" />
@@ -341,7 +349,7 @@ export function ImagePanel(props: {
                     size="icon-xs"
                     disabled={index === value.length - 1}
                     onClick={() => moveImage(index, 1)}
-                    aria-label="Mover a la derecha"
+                    aria-label={copy.admin.products.images.moveRight}
                   >
                     <ArrowRight />
                   </Button>

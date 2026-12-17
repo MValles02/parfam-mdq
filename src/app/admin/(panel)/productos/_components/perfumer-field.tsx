@@ -8,6 +8,8 @@ import type { ProductFormInput } from "@/lib/validations/product";
 import { createPerfumerAction, searchPerfumersAction } from "../actions";
 import type { NameEntry, NamesById } from "./product-form-values";
 import { RemoteCombobox } from "./remote-combobox";
+import * as copy from "@/lib/copy/es";
+import { AddButton } from "./add-button";
 
 /** Perfumer chips with search, plus creating a perfumer missing from the list. */
 export function PerfumerField({
@@ -22,7 +24,10 @@ export function PerfumerField({
   isAutofilled: boolean;
 }) {
   return (
-    <Field label="Perfumista" isAutofilled={isAutofilled}>
+    <Field
+      label={copy.admin.products.fragrance.perfumer}
+      isAutofilled={isAutofilled}
+    >
       <Controller
         control={control}
         name="perfumerIds"
@@ -36,7 +41,9 @@ export function PerfumerField({
                 {names[id] ?? "—"}
                 <button
                   type="button"
-                  aria-label={`Quitar a ${names[id] ?? "este perfumista"}`}
+                  aria-label={copy.admin.products.fragrance.removePerfumer(
+                    names[id],
+                  )}
                   onClick={() =>
                     field.onChange((field.value ?? []).filter((x) => x !== id))
                   }
@@ -47,8 +54,8 @@ export function PerfumerField({
               </span>
             ))}
             <RemoteCombobox
-              placeholder="Buscar perfumista…"
-              emptyText="Ninguno con ese nombre."
+              placeholder={copy.admin.products.fragrance.perfumerSearch}
+              emptyText={copy.admin.products.fragrance.perfumerEmpty}
               search={async (query) => {
                 const result = await searchPerfumersAction(query);
                 return result.ok
@@ -77,12 +84,7 @@ export function PerfumerField({
                 }
               }}
             >
-              <button
-                type="button"
-                className="rounded-sm border border-dashed px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:border-solid hover:text-foreground"
-              >
-                + Agregar
-              </button>
+              <AddButton />
             </RemoteCombobox>
           </div>
         )}

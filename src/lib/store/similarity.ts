@@ -1,5 +1,5 @@
 /**
- * Pure "Se parece a" scoring. Nothing here imports Prisma:
+ * Pure "similar perfumes" scoring. Nothing here imports Prisma:
  * `src/lib/store/similar-products.ts` loads the raw rows and hands plain data
  * in, so this module stays easy to reason about and reusable if the ranking
  * ever needs to run outside a query.
@@ -67,7 +67,7 @@ export type SimilarityCandidate = {
   createdAt: number;
 };
 
-/** Top N precomputed per product, matching the "Se parece a" UI's cap. */
+/** Top N precomputed per product, matching the "similar perfumes" UI's cap. */
 const SIMILAR_PRODUCTS_LIMIT = 20;
 
 const ACCORD_WEIGHT = 0.5;
@@ -253,7 +253,7 @@ export function scoreSimilarity(
 /**
  * Ranks every candidate against every other candidate and keeps the top
  * `SIMILAR_PRODUCTS_LIMIT` per product. Pairs that score 0 (gender-excluded,
- * or simply unrelated) are left out: a "Se parece a" section listing
+ * or simply unrelated) are left out: a "similar perfumes" section listing
  * completely unrelated products, kept only to pad the list to 20, would be
  * misleading rather than useful. Ties break by `isFeatured` (featured first),
  * then by `createdAt` (newest first), matching the catalog's own default

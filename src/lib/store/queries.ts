@@ -11,9 +11,9 @@
  * - `catalog-listing.ts`: the filtered, sorted, paginated catalog and the
  *   filter options.
  * - `product-card.ts`: the card select and row-to-card mapping shared by the
- *   catalog and "Se parece a".
+ *   catalog and "similar perfumes".
  * - `product-detail.ts`: the product detail page.
- * - `similar-products.ts`: the cached "Se parece a" ranking.
+ * - `similar-products.ts`: the cached "similar perfumes" ranking.
  * - `sitemap-urls.ts`: sitemap entries.
  */
 

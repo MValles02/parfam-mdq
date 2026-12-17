@@ -20,23 +20,17 @@ and the panel, backed by PostgreSQL and a Cloudflare R2 bucket.
 
 ## Documentation
 
-`docs/` is the technical map of the system and is maintained against the code.
-Start with [`docs/README.md`](docs/README.md), which contains the index and a
-"where to change X" table.
+`docs/` describes the system as the code has it. [`README.md`](README.md) is the
+presentation page.
 
-| Need                                       | Read                     |
-| ------------------------------------------ | ------------------------ |
-| Understand layers, modules, and boundaries | `docs/architecture.md`   |
-| Find a route or its file                   | `docs/routes.md`         |
-| Server Actions and endpoints               | `docs/api.md`            |
-| Follow an end-to-end use case              | `docs/flows/`            |
-| Understand a domain in depth               | `docs/modules/`          |
-| Data model, indexes, and migrations        | `docs/persistence.md`    |
-| Login, session, guards, and permissions    | `docs/authentication.md` |
-| Caches, revalidation, and state            | `docs/data-flow.md`      |
-| R2, WhatsApp, and environment variables    | `docs/integrations.md`   |
-| Docker, CI, and runtime migrations         | `docs/deployment.md`     |
-| Known debt and open risks                  | `docs/findings.md`       |
+| Need                                                   | Read                      |
+| ------------------------------------------------------ | ------------------------- |
+| What each store and panel page does, and its rules     | `docs/features.md`        |
+| Tables, money, visibility, snapshots, caching          | `docs/data-model.md`      |
+| The imported reference catalog and adoption            | `docs/reference-data.md`  |
+| Environments, variables, local development and tests   | `docs/deployment.md`      |
+| Branches, CI and releases (shared across repos)        | `docs/WORKFLOW.md`        |
+| Visual design tokens and product brief (design skills) | `DESIGN.md`, `PRODUCT.md` |
 
 If `docs/` contradicts the code, **the code wins**. Correcting the document is
 part of the change.
@@ -79,7 +73,7 @@ Deploy: Docker multi-stage → GHCR → Dokploy.
 ### Conventions
 
 - **Use existing libraries.** Before writing a component or utility, check
-  shadcn/ui and the selected ecosystem in `docs/architecture.md`.
+  shadcn/ui and the libraries under Stack.
 - **Use English for code, identifiers, comments, commits, and developer docs.**
   Keep user-facing UI in Spanish (`es-AR`, including voseo and accents).
 - **Write self-contained comments.** Explain why a decision exists without
@@ -102,7 +96,7 @@ Deploy: Docker multi-stage → GHCR → Dokploy.
 ## Data
 
 Reference dataset (`new-database/perfumes.jsonl`, gitignored, ~556 MB): never read it directly; see
-`docs/modules/reference-data.md`. Note/accord translations live in `prisma/reference/*.es.json`;
+`docs/reference-data.md`. Note/accord translations live in `prisma/reference/*.es.json`;
 `pnpm db:check-translations` must pass before any import.
 
 The Fragrantica description is internal-only and never public. A reference picture is copied once into R2
@@ -122,7 +116,7 @@ pnpm dev | build | typecheck | lint | test | test:e2e | format
 pnpm test:e2e:setup         # db:seed + db:seed:fixtures, run before test:e2e
 pnpm ci:env checks|e2e      # placeholder env for CI jobs (scripts/ci-env.mjs)
 pnpm db:up | db:down | db:migrate | db:seed | db:seed:fixtures
-pnpm db:import-references   # flags without `--`; see docs/modules/reference-data.md
+pnpm db:import-references   # flags without `--`; see docs/reference-data.md
 pnpm db:check-translations
 pnpm smoke                  # optional, against `pnpm start`; see docs/deployment.md
 ```

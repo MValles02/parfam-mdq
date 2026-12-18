@@ -20,6 +20,8 @@ Each GitHub environment holds the same secrets, never at repository level; the `
 - `DOKPLOY_WEBHOOK_URL`: the Dokploy application's deploy webhook.
 - `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET`: the Cloudflare Access service token (`parfam-mdq-deploy`) sent with the webhook, the health wait and the smoke test.
 
+Repository-level secrets `RESEND_API_KEY` and `ALERT_TO` and the repository variable `ALERT_FROM` are only for `alert.yml`, which emails failed `CI`, `Deploy` and `Auto-merge` runs ([WORKFLOW.md](WORKFLOW.md#alerts)); until they exist the alert job fails instead of sending.
+
 Repository variables:
 
 | Variable         | Used by                      | Content                                                                                                  |

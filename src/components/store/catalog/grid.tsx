@@ -7,6 +7,7 @@ import {
   countActiveCatalogFilters,
   type CatalogFilters,
 } from "@/lib/store/filters";
+import * as copy from "@/lib/copy/es";
 
 /**
  * React cache deduplicates requests that use the same filters during a server
@@ -35,17 +36,20 @@ export async function CatalogGrid({
       const { whatsappNumber } = await getSiteSettings();
       return (
         <div className="flex flex-col items-center gap-3 rounded border border-dashed border-border p-10 text-center lg:p-16">
-          <p className="font-bold">No encontramos “{query}”.</p>
+          <p className="font-bold">{copy.catalog.empty.searchTitle(query)}</p>
           <p className="text-muted-foreground">
-            Puede que lo consigamos igual. Preguntanos por WhatsApp.
+            {copy.catalog.empty.searchBody}
           </p>
           <a
-            href={buildWhatsAppLink(whatsappNumber, `Hola, ¿tienen ${query}?`)}
+            href={buildWhatsAppLink(
+              whatsappNumber,
+              copy.whatsapp.search(query),
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-2 flex min-h-11 items-center justify-center rounded bg-whatsapp px-6 text-sm font-semibold text-whatsapp-foreground hover:bg-whatsapp/90"
           >
-            Preguntar por WhatsApp
+            {copy.catalog.empty.searchCta}
           </a>
         </div>
       );
@@ -55,9 +59,7 @@ export async function CatalogGrid({
 
     return (
       <div className="rounded border border-dashed border-border p-16 text-center text-muted-foreground">
-        {hasFilters
-          ? "No hay fragancias con esos filtros. Probá limpiando alguno."
-          : "Todavía no hay fragancias publicadas."}
+        {hasFilters ? copy.catalog.empty.filtered : copy.catalog.empty.none}
       </div>
     );
   }

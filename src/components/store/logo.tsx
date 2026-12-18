@@ -47,7 +47,7 @@ export function Logo({
           styles.subtitle,
         )}
       >
-        Perfumería
+        {siteDefaults.category}
       </span>
     </Tag>
   );

@@ -1,19 +1,22 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { KIND_SHORTCUTS } from "@/lib/store/catalog-shortcuts";
+import { VARIANT_KIND_LABELS } from "@/lib/catalog";
+import * as copy from "@/lib/copy/es";
 import { FOCUS_VISIBLE, cn } from "@/lib/utils";
 
 const [DECANT, FULL_BOTTLE] = KIND_SHORTCUTS;
+const { choose } = copy.home;
 
 const CHOICES = [
   {
-    name: "Decant",
-    description: "Unos ml del frasco original. Ideal para probar.",
+    name: VARIANT_KIND_LABELS.DECANT,
+    description: choose.decant,
     href: DECANT.href,
   },
   {
-    name: "Frasco entero",
-    description: "Sellado, en su caja. Para regalar o regalarte.",
+    name: VARIANT_KIND_LABELS.FULL_BOTTLE,
+    description: choose.fullBottle,
     href: FULL_BOTTLE.href,
   },
 ];
@@ -29,7 +32,7 @@ export function PresentationChoices() {
         id="presentation-choices-title"
         className="text-xl font-bold lg:text-2xl"
       >
-        Elegí cómo llevarlo
+        {choose.title}
       </h2>
       <div className="mt-4 grid gap-3 lg:grid-cols-3">
         {CHOICES.map((choice) => (
@@ -57,7 +60,7 @@ export function PresentationChoices() {
             FOCUS_VISIBLE,
           )}
         >
-          ¿Frasco o decant? Cuál te conviene →
+          {choose.guide}
         </Link>
       </div>
     </section>

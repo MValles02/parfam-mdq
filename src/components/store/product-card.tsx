@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ProductCardData } from "@/lib/store/queries";
 import { formatArsPrice } from "@/lib/catalog";
+import * as copy from "@/lib/copy/es";
 import { getProductPath } from "@/lib/store/links";
 import { ProductImage } from "@/components/store/product-image";
 
@@ -54,14 +55,16 @@ export function ProductCard({
         <div className="mt-auto flex items-baseline gap-1.5 pt-2">
           {product.startingPrice ? (
             <>
-              <span className="text-[11px] text-muted-foreground">desde</span>
+              <span className="text-[11px] text-muted-foreground">
+                {copy.catalog.card.from}
+              </span>
               <span className="text-base font-bold tracking-[-0.02em] sm:text-xl">
                 {formatArsPrice(product.startingPrice)}
               </span>
             </>
           ) : (
             <span className="text-xs text-muted-foreground">
-              Consultá el precio
+              {copy.catalog.card.askPrice}
             </span>
           )}
         </div>

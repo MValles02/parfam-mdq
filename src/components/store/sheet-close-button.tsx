@@ -1,6 +1,7 @@
 import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SheetClose } from "@/components/ui/sheet";
+import * as copy from "@/lib/copy/es";
 import { cn, FOCUS_VISIBLE } from "@/lib/utils";
 
 /**
@@ -21,7 +22,7 @@ export function SheetCloseButton() {
         )}
       >
         <XIcon />
-        <span className="sr-only">Cerrar</span>
+        <span className="sr-only">{copy.common.close}</span>
       </Button>
     </SheetClose>
   );

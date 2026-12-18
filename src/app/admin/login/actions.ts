@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { z } from "zod";
 import { RateLimitedSignin, signIn } from "@/lib/auth";
+import { tooManyAttemptsMessage } from "@/lib/rate-limit";
 import { resolveReturnTo } from "./return-to";
 
 const loginSchema = z.object({
@@ -17,11 +18,6 @@ export interface LoginState {
 
 /** The response intentionally does not reveal whether the email exists. */
 const INVALID_CREDENTIALS_MESSAGE = "Email o contraseña incorrectos.";
-
-function tooManyAttemptsMessage(retryAfterSeconds: number) {
-  const minutes = Math.ceil(retryAfterSeconds / 60);
-  return `Demasiados intentos. Probá de nuevo en ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.`;
-}
 
 export async function authenticate(
   _prevState: LoginState,

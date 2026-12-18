@@ -1,11 +1,8 @@
 import Link from "next/link";
+import * as copy from "@/lib/copy/es";
 import { FOCUS_VISIBLE, cn } from "@/lib/utils";
 
-const STEPS = [
-  "Armás tu carrito con frascos o decants.",
-  "Lo mandás por WhatsApp con un número de pedido.",
-  "Coordinamos pago y entrega en Mar del Plata, o retirás.",
-];
+const { title, steps, link } = copy.home.howItWorks;
 
 /** Home section explaining the WhatsApp checkout. */
 export function HowItWorks() {
@@ -16,10 +13,10 @@ export function HowItWorks() {
     >
       <div className="mx-auto grid max-w-page gap-6 px-4 py-8 lg:grid-cols-4 lg:gap-8 lg:px-16 lg:py-10">
         <h2 id="how-it-works-title" className="text-xl font-bold lg:text-2xl">
-          Comprás en 3 pasos, sin pagar online
+          {title}
         </h2>
         <ol className="contents">
-          {STEPS.map((step, index) => (
+          {steps.map((step, index) => (
             <li key={step} className="flex gap-3 lg:flex-col">
               <span className="text-xl font-bold lg:text-2xl">{index + 1}</span>
               <span className="text-sm text-muted-foreground">{step}</span>
@@ -33,7 +30,7 @@ export function HowItWorks() {
             FOCUS_VISIBLE,
           )}
         >
-          Cómo comprar →
+          {link}
         </Link>
       </div>
     </section>

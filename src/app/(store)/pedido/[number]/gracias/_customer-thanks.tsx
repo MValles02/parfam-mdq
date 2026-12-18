@@ -6,6 +6,7 @@ import { Check, Copy, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCart, useHydrated } from "@/lib/cart";
+import * as copy from "@/lib/copy/es";
 import {
   buildWhatsAppLink,
   extractWhatsAppText,
@@ -26,34 +27,37 @@ function readStoredLink(orderNumber: string): string | null {
   return null;
 }
 
-function fallbackMessage(orderNumber: string | null): string {
-  return `¡Hola! Quería consultar por mi pedido${orderNumber ? ` ${orderNumber}` : ""}.`;
+/** Copies `text` to the clipboard, toasting `copied` or the manual fallback. */
+async function copyToClipboard(text: string, copied: string, what: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast.success(copied);
+  } catch {
+    toast.error(copy.common.copyFailed(what));
+  }
 }
 
 /** The decoded order message with a manual copy fallback. */
 function MessageRecap({ message }: { message: string }) {
-  async function copyMessage() {
-    try {
-      await navigator.clipboard.writeText(message);
-      toast.success("Mensaje copiado");
-    } catch {
-      toast.error(
-        "No pudimos copiar el mensaje. Seleccionalo y copialo a mano.",
-      );
-    }
-  }
-
   return (
     <div className="flex flex-col gap-4 rounded border bg-card p-6">
-      <span className="text-lg font-bold tracking-[-0.015em]">Tu mensaje</span>
+      <span className="text-lg font-bold tracking-[-0.015em]">
+        {copy.thanks.message}
+      </span>
       <p className="text-sm leading-relaxed whitespace-pre-wrap">{message}</p>
       <Button
         type="button"
         variant="outline"
         className="h-11 px-8"
-        onClick={copyMessage}
+        onClick={() =>
+          copyToClipboard(
+            message,
+            copy.thanks.messageCopied,
+            copy.thanks.theMessage,
+          )
+        }
       >
-        Copiar mensaje
+        {copy.thanks.copyMessage}
       </Button>
     </div>
   );
@@ -109,27 +113,13 @@ export function CustomerThanks({
   // no user gesture here, so retrying `window.open` automatically would be
   // blocked. The visible button provides a manual retry.
   const href =
-    link ?? buildWhatsAppLink(whatsappNumber, fallbackMessage(number));
+    link ?? buildWhatsAppLink(whatsappNumber, copy.whatsapp.order(number));
 
-  async function copyNumber() {
-    if (!number) return;
-    try {
-      await navigator.clipboard.writeText(number);
-      toast.success("Número copiado");
-    } catch {
-      toast.error(
-        "No pudimos copiar el número. Seleccionalo y copialo a mano.",
-      );
-    }
-  }
-
+  const { steps } = copy.thanks;
   const nextSteps = [
-    ["Pedido guardado", "Quedó registrado con los precios de hoy."],
-    [
-      "Te confirmamos por WhatsApp",
-      "Revisamos disponibilidad y te respondemos.",
-    ],
-    ["Pago y entrega", shippingInfo || "Lo coordinamos por chat."],
+    steps.saved,
+    steps.confirm,
+    [steps.payment, shippingInfo || steps.paymentFallback],
   ];
 
   return (
@@ -146,12 +136,10 @@ export function CustomerThanks({
           tabIndex={-1}
           className="text-3xl font-extrabold tracking-[-0.02em] outline-none"
         >
-          ¡Listo! Tu pedido quedó guardado.
+          {copy.thanks.title}
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          {link
-            ? "Mandanos el mensaje por WhatsApp y seguimos por ahí."
-            : "Escribinos por WhatsApp con el botón de abajo y seguimos por ahí."}
+          {link ? copy.thanks.leadWithLink : copy.thanks.lead}
         </p>
       </div>
 
@@ -159,7 +147,7 @@ export function CustomerThanks({
         <div className="flex items-center justify-between gap-3 rounded border bg-card p-4">
           <div className="flex min-w-0 flex-col">
             <span className="text-xs text-muted-foreground">
-              Número de pedido
+              {copy.thanks.orderNumber}
             </span>
             <span className="text-xl font-extrabold tracking-[-0.02em] tabular-nums">
               {number}
@@ -169,10 +157,16 @@ export function CustomerThanks({
             type="button"
             variant="outline"
             className="h-11 shrink-0 gap-2"
-            onClick={copyNumber}
+            onClick={() =>
+              copyToClipboard(
+                number,
+                copy.thanks.numberCopied,
+                copy.thanks.theNumber,
+              )
+            }
           >
             <Copy className="size-4" />
-            Copiar
+            {copy.common.copy}
           </Button>
         </div>
       )}
@@ -184,18 +178,20 @@ export function CustomerThanks({
         >
           <a href={href} target="_blank" rel="noopener noreferrer">
             <MessageCircle className="size-5" />
-            {link ? "Abrir WhatsApp de nuevo" : "Abrir WhatsApp"}
+            {link ? copy.thanks.reopen : copy.thanks.open}
           </a>
         </Button>
         {link && (
           <p className="text-center text-sm text-muted-foreground">
-            ¿No se abrió? Tocá el botón. El mensaje ya está escrito.
+            {copy.thanks.notOpened}
           </p>
         )}
       </div>
 
       <section className="flex flex-col gap-4 rounded border bg-card p-6">
-        <h2 className="text-lg font-bold tracking-[-0.015em]">Qué sigue</h2>
+        <h2 className="text-lg font-bold tracking-[-0.015em]">
+          {copy.thanks.next}
+        </h2>
         <ol className="flex flex-col gap-4">
           {nextSteps.map(([title, text], index) => (
             <li key={title} className="flex gap-3">
@@ -217,7 +213,7 @@ export function CustomerThanks({
       {message && <MessageRecap message={message} />}
 
       <Button asChild variant="outline" className="h-12 px-8 text-base">
-        <Link href="/">Seguir viendo fragancias</Link>
+        <Link href="/">{copy.thanks.keepBrowsing}</Link>
       </Button>
     </div>
   );

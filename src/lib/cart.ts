@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { MAX_ITEM_QUANTITY } from "@/lib/store/cart-limits";
 
 /**
  * Customer cart. The product page, header badge and drawer, /carrito page,
@@ -23,13 +24,6 @@ export type CartItem = {
   image: string | null;
   qty: number;
 };
-
-/**
- * Units of one variant a cart line can hold. It mirrors the server limit in
- * `src/lib/validations/checkout.ts`, which this module does not import so the
- * cart, loaded on every store page, does not bundle zod and libphonenumber.
- */
-export const MAX_ITEM_QUANTITY = 99;
 
 type CartState = {
   items: CartItem[];
@@ -120,19 +114,6 @@ export function useCartQuantity(): number {
   const items = useCart((state) => state.items);
   if (!hydrated) return 0;
   return cartUnits(items);
-}
-
-/**
- * Accessible cart quantity text. This centralizes the Spanish plural rule for
- * the badge announcement and the drawer trigger label.
- */
-export function cartLabel(quantity: number): string {
-  return `Carrito: ${unitsLabel(quantity)}`;
-}
-
-/** Visible unit count text ("1 unidad", "N unidades") shared by cart surfaces. */
-export function unitsLabel(units: number): string {
-  return units === 1 ? "1 unidad" : `${units} unidades`;
 }
 
 /** Total units across every cart line. */

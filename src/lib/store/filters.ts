@@ -8,6 +8,8 @@ import {
   type UrlKeys,
 } from "nuqs/server";
 import type { Gender, VariantKind } from "@/generated/prisma/enums";
+import { formatArsPrice } from "@/lib/catalog";
+import * as copy from "@/lib/copy/es";
 import { CATALOG_SECTION_ID } from "@/lib/store/links";
 
 /**
@@ -33,13 +35,7 @@ export const SORT_OPTIONS = [
 
 export type SortOption = (typeof SORT_OPTIONS)[number];
 
-export const SORT_LABELS: Record<SortOption, string> = {
-  featured: "Destacados",
-  priceAscending: "Menor precio",
-  priceDescending: "Mayor precio",
-  latest: "Más nuevos",
-  name: "Nombre (A-Z)",
-};
+export const SORT_LABELS: Record<SortOption, string> = copy.catalog.sort;
 
 /**
  * Closed price bands keep the catalog URL readable and prevent arbitrary range
@@ -65,12 +61,15 @@ export const PRICE_RANGE_LIMITS: Record<
   over600000: { min: 600000 },
 };
 
-export const PRICE_RANGE_LABELS: Record<PriceRange, string> = {
-  under100000: "Hasta $ 100.000",
-  "100000To300000": "$ 100.000 a $ 300.000",
-  "300000To600000": "$ 300.000 a $ 600.000",
-  over600000: "Más de $ 600.000",
-};
+const formatBound = (value?: number) =>
+  value === undefined ? undefined : formatArsPrice(value);
+
+export const PRICE_RANGE_LABELS = Object.fromEntries(
+  PRICE_RANGES.map((range) => {
+    const { min, max } = PRICE_RANGE_LIMITS[range];
+    return [range, copy.catalog.priceRange(formatBound(min), formatBound(max))];
+  }),
+) as Record<PriceRange, string>;
 
 /**
  * This adapter preserves the established Spanish URL values while keeping

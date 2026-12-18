@@ -8,9 +8,7 @@ import {
   CONTENT_PAGE_TITLE_CLASS,
 } from "@/components/store/content-page";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
-
-/** Document title of both not-found pages and of an unknown product slug. */
-export const NOT_FOUND_TITLE = "Página no encontrada";
+import * as copy from "@/lib/copy/es";
 
 /** Body shared by both not-found files (with and without the store chrome). */
 export async function NotFoundContent() {
@@ -18,13 +16,11 @@ export async function NotFoundContent() {
 
   return (
     <div className={CONTENT_PAGE_CLASS}>
-      <h1 className={CONTENT_PAGE_TITLE_CLASS}>No encontramos esta página</h1>
-      <p className={CONTENT_PAGE_LEAD_CLASS}>
-        Puede que el link haya cambiado o que el producto ya no esté disponible.
-      </p>
+      <h1 className={CONTENT_PAGE_TITLE_CLASS}>{copy.errors.notFound}</h1>
+      <p className={CONTENT_PAGE_LEAD_CLASS}>{copy.errors.notFoundLead}</p>
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
         <Button asChild className="h-11 px-6 text-base">
-          <Link href={CATALOG_HREF}>Ver el catálogo</Link>
+          <Link href={CATALOG_HREF}>{copy.common.seeCatalog}</Link>
         </Button>
         <Button
           asChild
@@ -33,12 +29,12 @@ export async function NotFoundContent() {
           <a
             href={buildWhatsAppLink(
               settings.whatsappNumber,
-              "¡Hola! No encontré una página en el sitio.",
+              copy.whatsapp.notFound,
             )}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Consultanos por WhatsApp
+            {copy.errors.notFoundCta}
           </a>
         </Button>
       </div>

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import * as copy from "@/lib/copy/es";
 import { getSiteSettings } from "@/lib/settings";
 import { isOrderNumber } from "@/lib/whatsapp";
 import { CustomerThanks } from "./_customer-thanks";
 
 export const metadata: Metadata = {
-  title: "Pedido guardado",
+  title: copy.pages.thanks.title,
   robots: { index: false },
 };
 

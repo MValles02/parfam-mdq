@@ -13,13 +13,8 @@ import { CartItemRow } from "@/components/store/cart/cart-item-row";
 import { EmptyCart } from "@/components/store/cart/cart-item-list";
 import { formatArsPrice } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import {
-  cartSubtotal,
-  cartUnits,
-  unitsLabel,
-  useCart,
-  useHydrated,
-} from "@/lib/cart";
+import { cartSubtotal, cartUnits, useCart, useHydrated } from "@/lib/cart";
+import * as copy from "@/lib/copy/es";
 import { useCartReconciliation } from "@/lib/store/use-cart-reconciliation";
 import {
   checkoutCustomerSchema,
@@ -171,25 +166,23 @@ export function CheckoutForm({
     )();
   }
 
-  const steps = ["Carrito", "Tus datos", "WhatsApp"];
-
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(340px,2fr)] lg:gap-14">
       <div className="flex min-w-0 flex-col gap-5">
         <div>
           <h1 className="text-4xl leading-[1.05] font-extrabold tracking-[-0.03em] sm:text-[44px]">
-            Tu pedido
+            {copy.checkout.title}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {unitsLabel(units)}
+            {copy.units.count(units)}
           </p>
         </div>
 
         <ol
-          aria-label="Pasos"
+          aria-label={copy.checkout.stepsLabel}
           className="grid grid-cols-3 gap-2 text-xs font-semibold lg:hidden"
         >
-          {steps.map((step, index) => {
+          {copy.checkout.steps.map((step, index) => {
             const isCurrent = index === 1;
             const isDone = index < 1;
             return (
@@ -229,22 +222,21 @@ export function CheckoutForm({
         </div>
 
         <p className="rounded border border-dashed border-input px-4 py-3.5 text-[15px]">
-          ¿Primera vez con decants?{" "}
+          {copy.checkout.firstDecant}{" "}
           <Link
             href="/presentaciones"
             className="font-semibold underline underline-offset-2"
           >
-            Mirá qué te conviene
+            {copy.checkout.firstDecantLink}
           </Link>
           .
         </p>
       </div>
 
       <aside className="flex h-fit min-w-0 flex-col gap-4 rounded border bg-card p-5 sm:p-6 lg:sticky lg:top-24">
-        <h2 className="text-[22px] font-bold">Mandanos el pedido</h2>
+        <h2 className="text-[22px] font-bold">{copy.checkout.formTitle}</h2>
         <p className="text-[15px] leading-snug text-muted-foreground">
-          Solo necesitamos tu nombre y un teléfono. Pago y entrega los
-          coordinamos en el chat.
+          {copy.checkout.formLead}
         </p>
 
         <form
@@ -264,12 +256,12 @@ export function CheckoutForm({
 
         <div className="flex flex-col gap-1.5 border-t pt-4 text-[15px]">
           <div className="flex justify-between">
-            <span>{unitsLabel(units)}</span>
+            <span>{copy.units.count(units)}</span>
             <span>{formatArsPrice(total)}</span>
           </div>
           <div className="flex justify-between text-muted-foreground">
-            <span>Envío</span>
-            <span>A coordinar</span>
+            <span>{copy.checkout.shipping}</span>
+            <span>{copy.checkout.shippingValue}</span>
           </div>
         </div>
 
@@ -278,7 +270,7 @@ export function CheckoutForm({
             footer instead of covering it (a fixed bar would). */}
         <div className="flex flex-col gap-2.5 max-lg:sticky max-lg:bottom-0 max-lg:z-40 max-lg:order-last max-lg:-mx-5 max-lg:-mb-5 max-lg:border-t max-lg:bg-card max-lg:px-5 max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:max-lg:-mx-6 sm:max-lg:-mb-6 sm:max-lg:px-6">
           <div className="flex items-baseline justify-between">
-            <span className="text-base font-bold">Total</span>
+            <span className="text-base font-bold">{copy.checkout.total}</span>
             <span className="text-xl font-bold lg:text-2xl">
               {formatArsPrice(total)}
             </span>
@@ -295,21 +287,21 @@ export function CheckoutForm({
               <MessageCircle className="size-5" />
             )}
             {isChecking
-              ? "Verificando tu carrito…"
+              ? copy.checkout.checking
               : isSubmitting
-                ? "Armando el pedido…"
-                : "Enviar pedido por WhatsApp"}
+                ? copy.checkout.submitting
+                : copy.checkout.submit}
           </Button>
           <p className="text-center text-[13px] text-muted-foreground">
-            No se cobra nada ahora. Se abre WhatsApp con el pedido escrito.
+            {copy.checkout.submitNote}
           </p>
         </div>
 
         <ul className="flex flex-col gap-2 text-sm">
           {[
-            "No pagás nada ahora.",
+            copy.checkout.promises.noPayment,
             ...(shippingInfo ? [shippingInfo] : []),
-            "Todos los productos son originales.",
+            copy.checkout.promises.original,
           ].map((text) => (
             <li key={text} className="flex items-start gap-2">
               <Check

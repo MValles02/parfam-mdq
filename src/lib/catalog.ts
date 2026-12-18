@@ -6,39 +6,24 @@ import type {
   ProductStatus,
   VariantKind,
 } from "@/generated/prisma/enums";
+import * as copy from "@/lib/copy/es";
 import { SITE_LOCALE } from "./site";
 
 /**
- * Spanish (es-AR) enum labels for the catalog. They live outside components
- * because the admin, storefront, and WhatsApp message builder use them.
- *
- * Each object's order matches its corresponding select's display order.
+ * Catalog enum labels, typed against the Prisma enums, for the admin,
+ * storefront, and WhatsApp message builder. The text lives in the copy
+ * catalogue (`src/lib/copy/es.ts`), whose key order is each select's display
+ * order.
  */
 
-export const GENDER_LABELS: Record<Gender, string> = {
-  WOMEN: "Para ella",
-  MEN: "Para él",
-  UNISEX: "Unisex",
-};
+export const GENDER_LABELS: Record<Gender, string> = copy.labels.gender;
 
-export const CONCENTRATION_LABELS: Record<Concentration, string> = {
-  EAU_FRAICHE: "Eau Fraîche",
-  EAU_DE_COLOGNE: "Eau de Cologne",
-  EAU_DE_TOILETTE: "Eau de Toilette",
-  EAU_DE_PARFUM: "Eau de Parfum",
-  PARFUM: "Parfum",
-  EXTRAIT: "Extrait de Parfum",
-};
+export const CONCENTRATION_LABELS: Record<Concentration, string> =
+  copy.labels.concentration;
 
 /** Short version for table rows and catalog chips. */
-export const SHORT_CONCENTRATION_LABELS: Record<Concentration, string> = {
-  EAU_FRAICHE: "Fraîche",
-  EAU_DE_COLOGNE: "EDC",
-  EAU_DE_TOILETTE: "EDT",
-  EAU_DE_PARFUM: "EDP",
-  PARFUM: "Parfum",
-  EXTRAIT: "Extrait",
-};
+export const SHORT_CONCENTRATION_LABELS: Record<Concentration, string> =
+  copy.labels.shortConcentration;
 
 /**
  * Product and FragranceRef no longer store season/daypart as enums: each is a
@@ -48,57 +33,32 @@ export const SHORT_CONCENTRATION_LABELS: Record<Concentration, string> = {
 export const SEASON_KEYS = ["spring", "summer", "fall", "winter"] as const;
 export type SeasonKey = (typeof SEASON_KEYS)[number];
 
-export const SEASON_LABELS: Record<SeasonKey, string> = {
-  spring: "Primavera",
-  summer: "Verano",
-  fall: "Otoño",
-  winter: "Invierno",
-};
+export const SEASON_LABELS: Record<SeasonKey, string> = copy.labels.season;
 
 export const DAYPART_KEYS = ["day", "night"] as const;
 export type DaypartKey = (typeof DAYPART_KEYS)[number];
 
-export const DAYPART_LABELS: Record<DaypartKey, string> = {
-  day: "Día",
-  night: "Noche",
-};
+export const DAYPART_LABELS: Record<DaypartKey, string> = copy.labels.daypart;
 
-export const VARIANT_KIND_LABELS: Record<VariantKind, string> = {
-  FULL_BOTTLE: "Frasco entero",
-  TESTER: "Tester",
-  DECANT: "Decant",
-};
+export const VARIANT_KIND_LABELS: Record<VariantKind, string> =
+  copy.labels.variantKind;
 
-export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
-  DRAFT: "Borrador",
-  PUBLISHED: "Publicado",
-};
+export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> =
+  copy.labels.productStatus;
 
-export const PYRAMID_LEVEL_LABELS: Record<NotePosition, string> = {
-  TOP: "Notas de salida",
-  MIDDLE: "Notas de corazón",
-  BASE: "Notas de fondo",
-};
+export const PYRAMID_LEVEL_LABELS: Record<NotePosition, string> =
+  copy.labels.pyramidLevel;
 
 /** The three levels in fragrance evaporation order. */
 export const PYRAMID_LEVELS: NotePosition[] = ["TOP", "MIDDLE", "BASE"];
 
 /** Spanish labels for the rounded 1..5 `longevity` characteristic bar. */
-export const LONGEVITY_LABELS: Record<1 | 2 | 3 | 4 | 5, string> = {
-  1: "Muy débil",
-  2: "Débil",
-  3: "Moderada",
-  4: "Duradera",
-  5: "Eterna",
-};
+export const LONGEVITY_LABELS: Record<1 | 2 | 3 | 4 | 5, string> =
+  copy.labels.longevity;
 
 /** Spanish labels for the rounded 1..4 `sillage` characteristic bar. */
-export const SILLAGE_LABELS: Record<1 | 2 | 3 | 4, string> = {
-  1: "Íntima",
-  2: "Moderada",
-  3: "Fuerte",
-  4: "Enorme",
-};
+export const SILLAGE_LABELS: Record<1 | 2 | 3 | 4, string> =
+  copy.labels.sillage;
 
 /**
  * Variant label as the customer sees it ("Decant 10 ml").
@@ -106,7 +66,7 @@ export const SILLAGE_LABELS: Record<1 | 2 | 3 | 4, string> = {
  */
 export function getVariantLabel(kind: VariantKind, sizeMl: number | null) {
   return sizeMl
-    ? `${VARIANT_KIND_LABELS[kind]} ${sizeMl} ml`
+    ? `${VARIANT_KIND_LABELS[kind]} ${copy.units.ml(sizeMl)}`
     : VARIANT_KIND_LABELS[kind];
 }
 

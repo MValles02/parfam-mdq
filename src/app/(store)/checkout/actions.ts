@@ -4,7 +4,12 @@ import { headers } from "next/headers";
 import { Prisma } from "@/generated/prisma/client";
 import { getSiteSettings } from "@/lib/settings";
 import { prisma } from "@/lib/db";
-import { getClientIp, rateLimit } from "@/lib/rate-limit";
+import * as copy from "@/lib/copy/es";
+import {
+  getClientIp,
+  rateLimit,
+  tooManyAttemptsMessage,
+} from "@/lib/rate-limit";
 import { siteDefaults } from "@/lib/site";
 import {
   resolveCartLines,
@@ -53,11 +58,6 @@ function failure(
   extra?: Omit<CheckoutFailure, "ok" | "message">,
 ): CheckoutFailure {
   return { ok: false, message, ...extra };
-}
-
-function tooManyAttemptsMessage(retryAfterSeconds: number): string {
-  const minutes = Math.ceil(retryAfterSeconds / 60);
-  return `Demasiados intentos. Probá de nuevo en ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.`;
 }
 
 function splitAvailableLines(lines: ResolvedCartLine[]) {
@@ -141,7 +141,7 @@ export async function createOrder(input: {
 }): Promise<CheckoutResult> {
   const { company: honeypotValue } = input;
   if (typeof honeypotValue === "string" && honeypotValue.length > 0) {
-    return failure("No pudimos procesar el pedido. Probá de nuevo.");
+    return failure(copy.checkout.errors.generic);
   }
 
   const clientIp = getClientIp(await headers());
@@ -155,7 +155,7 @@ export async function createOrder(input: {
 
   const parsedInput = checkoutRequestSchema.safeParse(input);
   if (!parsedInput.success) {
-    return failure("Revisá los datos marcados.", {
+    return failure(copy.checkout.errors.checkFields, {
       fieldErrors: fieldErrors(parsedInput.error),
     });
   }
@@ -175,8 +175,8 @@ export async function createOrder(input: {
   if (invalidItems.length > 0) {
     return failure(
       invalidItems.length === requestedItems.length
-        ? "Ninguno de los productos de tu carrito sigue disponible."
-        : "Algunos productos de tu carrito ya no están disponibles. Los sacamos — revisá y reintentá.",
+        ? copy.checkout.errors.allUnavailable
+        : copy.checkout.errors.someUnavailable,
       { invalidItems },
     );
   }

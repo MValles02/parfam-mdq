@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/select";
 import { cn, FOCUS_VISIBLE } from "@/lib/utils";
 import { GENDER_LABELS, VARIANT_KIND_LABELS } from "@/lib/catalog";
+import * as copy from "@/lib/copy/es";
 import {
   PRICE_RANGE_LABELS,
   GENDERS,
@@ -127,7 +128,7 @@ export function GenderChips({ compact = false }: { compact?: boolean }) {
 
   return (
     <FilterChips
-      allLabel="Todos"
+      allLabel={copy.catalog.filters.all}
       options={GENDERS}
       labels={GENDER_LABELS}
       value={gender}
@@ -148,7 +149,7 @@ export function VariantKindChips({
 
   return (
     <FilterChips
-      allLabel="Todas"
+      allLabel={copy.catalog.filters.allFeminine}
       options={VARIANT_KINDS}
       labels={VARIANT_KIND_LABELS}
       value={variantKind}
@@ -204,8 +205,8 @@ export function BrandSelect({
 
   return (
     <FilterSelect
-      label="Marca"
-      allOptionsLabel="Todas las marcas"
+      label={copy.catalog.filters.brand}
+      allOptionsLabel={copy.catalog.filters.allBrands}
       value={brand}
       onValueChange={(value) => setFilters({ brand: value, page: 1 })}
       className={className}
@@ -230,8 +231,8 @@ export function AccordSelect({
 
   return (
     <FilterSelect
-      label="Familia olfativa"
-      allOptionsLabel="Todas las familias"
+      label={copy.catalog.filters.accord}
+      allOptionsLabel={copy.catalog.filters.allAccords}
       value={accord}
       onValueChange={(value) => setFilters({ accord: value, page: 1 })}
       className={className}
@@ -263,8 +264,8 @@ export function NoteSelect({
 
   return (
     <FilterSelect
-      label="Nota"
-      allOptionsLabel="Todas las notas"
+      label={copy.catalog.filters.note}
+      allOptionsLabel={copy.catalog.filters.allNotes}
       value={note}
       onValueChange={(value) => setFilters({ note: value, page: 1 })}
       className={className}
@@ -283,8 +284,8 @@ export function PriceSelect({ className }: { className?: string }) {
 
   return (
     <FilterSelect
-      label="Precio"
-      allOptionsLabel="Todos los precios"
+      label={copy.catalog.filters.price}
+      allOptionsLabel={copy.catalog.filters.allPrices}
       value={priceRange}
       onValueChange={(value) =>
         setFilters({ priceRange: value as PriceRange | null, page: 1 })
@@ -302,7 +303,7 @@ export function PriceSelect({ className }: { className?: string }) {
 
 export function ClearFilters({
   variant = "link",
-  text = "Limpiar filtros",
+  text = copy.catalog.filters.clear,
 }: {
   variant?: "link" | "button";
   text?: string;

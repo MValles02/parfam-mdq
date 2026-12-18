@@ -7,6 +7,7 @@ import { useCartReconciliation } from "@/lib/store/use-cart-reconciliation";
 import { PriceChangeAlert } from "@/components/store/cart/price-change-alert";
 import { CartItemRow } from "@/components/store/cart/cart-item-row";
 import { CATALOG_HREF } from "@/lib/store/links";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Empty-cart placeholder shared by the cart list (drawer and /carrito) and the
@@ -15,11 +16,9 @@ import { CATALOG_HREF } from "@/lib/store/links";
 export function EmptyCart({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex flex-col items-center gap-4 rounded border border-dashed border-border p-16 text-center">
-      <p className="text-sm text-muted-foreground">
-        Todavía no agregaste nada al carrito.
-      </p>
+      <p className="text-sm text-muted-foreground">{copy.cart.empty}</p>
       <Button asChild onClick={onNavigate} className="min-h-11 lg:min-h-0">
-        <Link href={CATALOG_HREF}>Ir al catálogo</Link>
+        <Link href={CATALOG_HREF}>{copy.cart.goToCatalog}</Link>
       </Button>
     </div>
   );
@@ -53,7 +52,7 @@ export function CartItemList({ onNavigate }: { onNavigate?: () => void }) {
         onClick={onNavigate}
         className="rounded border border-dashed border-border p-4 text-center text-[13px] font-medium text-muted-foreground hover:border-foreground hover:text-foreground"
       >
-        Seguir mirando el catálogo
+        {copy.cart.keepBrowsing}
       </Link>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { formatArsPrice } from "@/lib/catalog";
 import { cartSubtotal, useCart, useHydrated } from "@/lib/cart";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Polite screen-reader announcement of the cart total. The live region is
@@ -13,7 +14,7 @@ export function CartTotalAnnouncer() {
   const items = useCart((state) => state.items);
   const text =
     hydrated && items.length > 0
-      ? `Total: ${formatArsPrice(cartSubtotal(items))}`
+      ? copy.cart.total(formatArsPrice(cartSubtotal(items)))
       : "";
 
   return (

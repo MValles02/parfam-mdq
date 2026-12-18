@@ -23,6 +23,7 @@ import {
 } from "./filter-controls";
 import { FILTER_LABEL_CLASS } from "./filter-label";
 import { useCatalogFilters } from "./use-catalog-filters";
+import * as copy from "@/lib/copy/es";
 
 /** Full-width selects with a comfortable touch height. */
 const SELECT_CLASS = "h-[50px] w-full";
@@ -69,7 +70,9 @@ export function FilterDrawer({
           )}
         >
           <SlidersHorizontal className="size-4" />
-          {activeFilterCount > 0 ? `Filtros · ${activeFilterCount}` : "Filtros"}
+          {activeFilterCount > 0
+            ? copy.catalog.filters.titleCount(activeFilterCount)
+            : copy.catalog.filters.title}
         </button>
       </SheetTrigger>
 
@@ -79,11 +82,11 @@ export function FilterDrawer({
         className="flex max-h-[88dvh] flex-col gap-0 rounded-t-xl border-border px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       >
         <SheetTitle className="text-[22px] font-extrabold tracking-[-0.02em]">
-          Filtros
+          {copy.catalog.filters.title}
         </SheetTitle>
 
         <div className="mt-6 flex flex-1 flex-col gap-6 overflow-y-auto">
-          <FilterGroup label="Para quién">
+          <FilterGroup label={copy.catalog.filters.gender}>
             <GenderChips />
           </FilterGroup>
 
@@ -106,7 +109,10 @@ export function FilterDrawer({
 
         <div className="mt-6 flex gap-2.5">
           <SheetClose asChild>
-            <ClearFilters variant="button" text="Limpiar" />
+            <ClearFilters
+              variant="button"
+              text={copy.catalog.filters.clearShort}
+            />
           </SheetClose>
           <SheetClose asChild>
             <button

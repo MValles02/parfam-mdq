@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { saveOrderNotes } from "../actions";
+import * as copy from "@/lib/copy/es";
 
 export function OrderNotes({
   id,
@@ -23,7 +24,7 @@ export function OrderNotes({
         toast.error(result.message);
         return;
       }
-      toast.success("Notas guardadas.");
+      toast.success(copy.admin.orders.notesSaved);
     });
   }
 
@@ -32,7 +33,7 @@ export function OrderNotes({
       <Textarea
         value={notes}
         onChange={(event) => setNotes(event.target.value)}
-        placeholder="Ej: pagó por transferencia, retira el sábado..."
+        placeholder={copy.admin.orders.notesPlaceholder}
         className="min-h-24"
       />
       <div>
@@ -42,7 +43,7 @@ export function OrderNotes({
           onClick={saveNotes}
           disabled={isPending}
         >
-          Guardar notas
+          {copy.admin.orders.saveNotes}
         </Button>
       </div>
     </div>

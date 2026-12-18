@@ -26,8 +26,11 @@ import {
   type BrandFormValues,
 } from "@/lib/validations/brand";
 import { updateBrand } from "../actions";
+import * as copy from "@/lib/copy/es";
 
 /** One inline form per row; Guardar appears only while the row is dirty. */
+const text = copy.admin.brands;
+
 function BrandRowForm({ brand }: { brand: BrandRow }) {
   const router = useRouter();
   const [isSaving, startSaving] = useTransition();
@@ -49,7 +52,7 @@ function BrandRowForm({ brand }: { brand: BrandRow }) {
         toast.error(result.message);
         return;
       }
-      toast.success("Marca actualizada.");
+      toast.success(text.updated);
       reset({ name: values.name, country: values.country ?? "" });
       router.refresh();
     });
@@ -65,7 +68,7 @@ function BrandRowForm({ brand }: { brand: BrandRow }) {
       <TableCell>
         <form id={formId} onSubmit={handleSubmit(submit)}>
           <Input
-            aria-label={`Nombre de ${brand.slug}`}
+            aria-label={text.nameOf(brand.slug)}
             aria-invalid={!!formState.errors.name}
             className="min-w-40"
             {...register("name")}
@@ -80,7 +83,7 @@ function BrandRowForm({ brand }: { brand: BrandRow }) {
       <TableCell>
         <Input
           form={formId}
-          aria-label={`País de ${brand.slug}`}
+          aria-label={text.countryOf(brand.slug)}
           aria-invalid={!!formState.errors.country}
           className="min-w-32"
           {...register("country")}
@@ -103,7 +106,7 @@ function BrandRowForm({ brand }: { brand: BrandRow }) {
         {formState.isDirty ? (
           <Button type="submit" form={formId} size="sm" disabled={isSaving}>
             {isSaving ? <Loader2 className="animate-spin" /> : null}
-            Guardar
+            {copy.admin.save}
           </Button>
         ) : null}
       </TableCell>
@@ -117,10 +120,9 @@ export function BrandsTable({ rows }: { rows: BrandRow[] }) {
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/60 hover:bg-muted/60">
-            <ColumnHeader>Slug</ColumnHeader>
-            <ColumnHeader>Nombre</ColumnHeader>
-            <ColumnHeader>País</ColumnHeader>
-            <ColumnHeader>Productos</ColumnHeader>
+            {text.columns.map((column) => (
+              <ColumnHeader key={column}>{column}</ColumnHeader>
+            ))}
             <TableHead className="w-28"></TableHead>
           </TableRow>
         </TableHeader>

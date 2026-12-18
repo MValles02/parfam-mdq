@@ -6,21 +6,17 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { OrderStatus } from "@/generated/prisma/enums";
 import { changeOrderStatus } from "../actions";
+import * as copy from "@/lib/copy/es";
 
-/**
- * Advances an order to its next lifecycle step or cancels it. Labels come in
- * as props because the label module imports Prisma.
- */
+/** Advances an order to its next lifecycle step or cancels it. */
 export function NextStatusActions({
   id,
   status,
   nextStatus,
-  labels,
 }: {
   id: string;
   status: OrderStatus;
   nextStatus: OrderStatus | null;
-  labels: Record<OrderStatus, string>;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -32,7 +28,7 @@ export function NextStatusActions({
         toast.error(result.message);
         return;
       }
-      toast.success("Estado actualizado.");
+      toast.success(copy.admin.orders.statusUpdated);
       router.refresh();
     });
   }
@@ -41,7 +37,7 @@ export function NextStatusActions({
     <div className="flex flex-wrap items-center gap-2">
       {nextStatus ? (
         <Button disabled={isPending} onClick={() => change(nextStatus)}>
-          Pasar a {labels[nextStatus]}
+          {copy.admin.orders.moveTo(copy.labels.orderStatus[nextStatus])}
         </Button>
       ) : null}
       {status !== "CANCELLED" && status !== "DELIVERED" ? (
@@ -50,7 +46,7 @@ export function NextStatusActions({
           disabled={isPending}
           onClick={() => change("CANCELLED")}
         >
-          Cancelar pedido
+          {copy.admin.orders.cancel}
         </Button>
       ) : null}
     </div>

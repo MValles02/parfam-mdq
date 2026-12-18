@@ -5,16 +5,10 @@ import { ExternalLink, Loader2, Star } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import type { ProductFormInput } from "@/lib/validations/product";
 import { cn } from "@/lib/utils";
+import * as copy from "@/lib/copy/es";
 
 /** In-page anchors; each id is set on the matching form section. */
-const SECTION_LINKS = [
-  ["#basicos", "Datos básicos"],
-  ["#fotos", "Fotos"],
-  ["#precios", "Precios"],
-  ["#descripcion", "Descripción"],
-  ["#perfil", "Perfil"],
-  ["#mas-datos", "Más datos"],
-] as const;
+const SECTION_LINKS = Object.entries(copy.admin.products.publishPanel.sections);
 
 /**
  * Side column of the product form: the publish checklist, a storefront
@@ -42,17 +36,17 @@ export function PublishSidebar({
   // `changeProductStatus`: an active variant and a description.
   const checklist = [
     {
-      label: "Nombre y marca",
+      label: copy.admin.products.publishPanel.checklist.nameAndBrand,
       done: productName.trim() !== "" && Boolean(brandName?.trim()),
       href: "#basicos",
     },
     {
-      label: "Una presentación activa",
+      label: copy.admin.products.publishPanel.checklist.activeVariant,
       done: activeVariants > 0,
       href: "#precios",
     },
     {
-      label: "Descripción",
+      label: copy.admin.products.publishPanel.checklist.description,
       done: description.trim() !== "",
       href: "#descripcion",
     },
@@ -61,10 +55,15 @@ export function PublishSidebar({
   return (
     <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-24 lg:self-start">
       <div className="flex flex-col gap-3 rounded-md border bg-card p-5">
-        <h2 className="text-sm font-bold tracking-[-0.01em]">Para publicar</h2>
+        <h2 className="text-sm font-bold tracking-[-0.01em]">
+          {copy.admin.products.publishPanel.title}
+        </h2>
         <div
           role="img"
-          aria-label={`Requisitos: ${checklist.filter((item) => item.done).length} de ${checklist.length}`}
+          aria-label={copy.admin.products.publishPanel.requirements(
+            checklist.filter((item) => item.done).length,
+            checklist.length,
+          )}
           className="flex gap-0.5"
         >
           {checklist.map((item) => (
@@ -101,20 +100,25 @@ export function PublishSidebar({
           ))}
         </ul>
         <p className="text-xs text-muted-foreground">
-          {description.length} caracteres de descripción
+          {copy.admin.products.publishPanel.descriptionLength(
+            description.length,
+          )}
         </p>
       </div>
 
       <div className="flex flex-col gap-3 rounded-md border bg-card p-5 text-[13px] text-muted-foreground">
         <span>
           {variants.length === 0
-            ? "Todavía no cargaste presentaciones."
-            : `${activeVariants} de ${variants.length} ${variants.length === 1 ? "presentación se va" : "presentaciones se van"} a ver en la tienda`}
+            ? copy.admin.products.publishPanel.noVariants
+            : copy.admin.products.publishPanel.visibleVariants(
+                activeVariants,
+                variants.length,
+              )}
         </span>
         {isImportingReferencePicture ? (
           <span className="flex items-center gap-1.5 text-xs">
             <Loader2 className="size-3 animate-spin" />
-            Trayendo la foto de referencia…
+            {copy.admin.products.publishPanel.importingPicture}
           </span>
         ) : null}
         {referenceUrl ? (
@@ -124,7 +128,7 @@ export function PublishSidebar({
             rel="noreferrer noopener"
             className="flex items-center gap-1 text-xs hover:text-foreground"
           >
-            Ver la referencia en Fragrantica
+            {copy.admin.products.publishPanel.viewReference}
             <ExternalLink className="size-3" />
           </a>
         ) : null}
@@ -143,7 +147,7 @@ export function PublishSidebar({
                 <Star
                   className={cn("size-3.5", field.value && "fill-current")}
                 />
-                Destacado
+                {copy.admin.products.publishPanel.featured}
               </span>
             </label>
           )}
@@ -151,7 +155,7 @@ export function PublishSidebar({
       </div>
 
       <nav
-        aria-label="Secciones"
+        aria-label={copy.admin.products.publishPanel.sectionsLabel}
         className="flex flex-col gap-1 rounded-md border bg-card p-3 text-sm"
       >
         {SECTION_LINKS.map(([href, label]) => (

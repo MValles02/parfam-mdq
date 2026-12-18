@@ -4,6 +4,7 @@ import { findAvailableSlug } from "@/lib/admin/slug";
 import { prisma } from "@/lib/db";
 import { toSlug } from "@/lib/slug";
 import type { ProductFormValues } from "@/lib/validations/product";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Database reads and writes behind `saveProduct` and `duplicateProduct`
@@ -50,16 +51,16 @@ export async function verifyReferencedRows(
     ]);
   const uniqueNoteCount = new Set(values.notes.map((note) => note.noteId)).size;
   if (noteCount !== uniqueNoteCount)
-    return { ok: false, message: "Alguna de las notas ya no existe." };
+    return { ok: false, message: copy.admin.products.errors.notesGone };
   if (
     accordCount !==
     new Set(values.accords.map((accord) => accord.accordId)).size
   )
-    return { ok: false, message: "Alguno de los acordes ya no existe." };
+    return { ok: false, message: copy.admin.products.errors.accordsGone };
   if (perfumerCount !== new Set(values.perfumerIds).size)
-    return { ok: false, message: "Alguno de los perfumistas ya no existe." };
+    return { ok: false, message: copy.admin.products.errors.perfumersGone };
   if (values.fragranceRefId && !fragranceRef)
-    return { ok: false, message: "La fragancia de referencia ya no existe." };
+    return { ok: false, message: copy.admin.products.errors.referenceMissing };
   if (values.fragranceRefId) {
     const stored = productId
       ? await prisma.product.findUnique({
@@ -78,7 +79,7 @@ export async function verifyReferencedRows(
       if (existing)
         return {
           ok: false,
-          message: `Esa fragancia ya está cargada en «${existing.name}».`,
+          message: copy.admin.products.errors.alreadyLoaded(existing.name),
         };
     }
   }

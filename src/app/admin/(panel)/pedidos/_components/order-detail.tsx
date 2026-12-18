@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getNextOrderStatus, ORDER_STEPS } from "@/lib/admin/order-status";
-import { ORDER_STATUS_LABELS, type getOrderById } from "@/lib/admin/orders";
+import type { getOrderById } from "@/lib/admin/orders";
 import { formatArsPrice } from "@/lib/catalog";
 import { formatRelativeDate } from "@/lib/date";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,9 @@ import { CopyPhoneButton } from "./copy-phone-button";
 import { NextStatusActions } from "./next-status-actions";
 import { OrderNotes } from "./order-notes";
 import { StatusSelector } from "./status-selector";
+import * as copy from "@/lib/copy/es";
+
+const text = copy.admin.orders;
 
 type Order = NonNullable<Awaited<ReturnType<typeof getOrderById>>>;
 
@@ -49,11 +52,7 @@ export function OrderDetail({ order }: { order: Order }) {
             <OrderStatusChip status={order.status} />
           </div>
         </div>
-        <StatusSelector
-          id={order.id}
-          status={order.status}
-          labels={ORDER_STATUS_LABELS}
-        />
+        <StatusSelector id={order.id} status={order.status} />
       </div>
 
       <div className="flex flex-col gap-6 p-6">
@@ -62,7 +61,7 @@ export function OrderDetail({ order }: { order: Order }) {
             role="status"
             className="rounded bg-danger px-3 py-2.5 text-sm text-danger-foreground"
           >
-            Este pedido está cancelado.
+            {text.cancelled}
           </p>
         ) : (
           <ol className="flex items-center gap-2 text-xs font-semibold">
@@ -77,7 +76,7 @@ export function OrderDetail({ order }: { order: Order }) {
                     : "bg-secondary text-muted-foreground",
                 )}
               >
-                {ORDER_STATUS_LABELS[step]}
+                {copy.labels.orderStatus[step]}
               </li>
             ))}
           </ol>
@@ -87,11 +86,10 @@ export function OrderDetail({ order }: { order: Order }) {
           id={order.id}
           status={order.status}
           nextStatus={getNextOrderStatus(order.status)}
-          labels={ORDER_STATUS_LABELS}
         />
 
         <div className="rounded border bg-card p-5">
-          <SectionLabel>Cliente</SectionLabel>
+          <SectionLabel>{text.customer}</SectionLabel>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-base font-semibold text-foreground">
@@ -113,7 +111,7 @@ export function OrderDetail({ order }: { order: Order }) {
                   rel="noopener noreferrer"
                 >
                   <MessageCircle />
-                  Abrir chat
+                  {text.openChat}
                 </a>
               </Button>
             </div>
@@ -122,14 +120,14 @@ export function OrderDetail({ order }: { order: Order }) {
 
         <div className="overflow-hidden rounded border bg-card">
           <div className="border-b px-5 py-3">
-            <SectionLabel>Items</SectionLabel>
+            <SectionLabel>{text.items}</SectionLabel>
           </div>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Producto</TableHead>
-                <TableHead>Cant.</TableHead>
-                <TableHead>Precio al pedir</TableHead>
+                {text.itemColumns.map((column) => (
+                  <TableHead key={column}>{column}</TableHead>
+                ))}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -161,7 +159,7 @@ export function OrderDetail({ order }: { order: Order }) {
             </TableBody>
           </Table>
           <div className="flex items-center justify-between border-t bg-muted/40 px-5 py-3">
-            <SectionLabel>Total</SectionLabel>
+            <SectionLabel>{text.total}</SectionLabel>
             <p className="text-base font-extrabold text-foreground">
               {formatArsPrice(order.totalArs)}
             </p>
@@ -169,7 +167,7 @@ export function OrderDetail({ order }: { order: Order }) {
         </div>
 
         <div className="rounded border bg-card p-5">
-          <SectionLabel>Notas del admin · solo las ve el panel</SectionLabel>
+          <SectionLabel>{text.notes}</SectionLabel>
           <div className="mt-2.5">
             <OrderNotes id={order.id} initialNotes={order.adminNotes} />
           </div>

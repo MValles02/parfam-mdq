@@ -76,10 +76,10 @@ Deploy: Docker multi-stage → GHCR → Dokploy.
   shadcn/ui and the libraries under Stack.
 - **Use English for code, identifiers, comments, commits, and developer docs.**
   Keep user-facing UI in Spanish (`es-AR`, including voseo and accents).
-- **Put storefront text in `src/lib/copy/es.ts`.** Store pages and components
-  read their copy from that catalogue; `parfam/no-literal-text`
-  (`eslint-rules/no-literal-text.mjs`) fails lint on text written into their
-  JSX.
+- **Put UI text in `src/lib/copy/es.ts`.** Store and admin pages, components,
+  toasts, action messages and validation messages read their copy from that
+  catalogue; `parfam/no-literal-text` (`eslint-rules/no-literal-text.mjs`)
+  fails lint on text written into JSX outside `src/components/ui`.
 - **Write self-contained comments.** Explain why a decision exists without
   relying on an external document or project-specific vocabulary. References
   must point to a file that exists in this repository.

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { canChangeOrderStatus } from "@/lib/admin/order-status";
 import { changeOrderStatus } from "../actions";
+import * as copy from "@/lib/copy/es";
 
 const STATUS_ORDER: OrderStatus[] = [
   "PENDING",
@@ -21,19 +22,12 @@ const STATUS_ORDER: OrderStatus[] = [
   "CANCELLED",
 ];
 
-/**
- * Labels are passed as props instead of importing `ORDER_STATUS_LABELS`
- * directly because that module also imports Prisma, which cannot enter the
- * Client Component bundle.
- */
 export function StatusSelector({
   id,
   status,
-  labels,
 }: {
   id: string;
   status: OrderStatus;
-  labels: Record<OrderStatus, string>;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -47,7 +41,7 @@ export function StatusSelector({
         toast.error(result.message);
         return;
       }
-      toast.success("Estado actualizado.");
+      toast.success(copy.admin.orders.statusUpdated);
       router.refresh();
     });
   }
@@ -62,7 +56,7 @@ export function StatusSelector({
           (s) => s === status || canChangeOrderStatus(status, s),
         ).map((orderStatus) => (
           <SelectItem key={orderStatus} value={orderStatus}>
-            {labels[orderStatus]}
+            {copy.labels.orderStatus[orderStatus]}
           </SelectItem>
         ))}
       </SelectContent>

@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db";
 import { SITE_SETTINGS_ID } from "@/lib/site";
 import { fieldErrors } from "@/lib/validations/errors";
 import { settingsSchema } from "@/lib/validations/settings";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Every action in this file starts with `requireAdmin()`. A Server Action is
@@ -23,10 +24,7 @@ export async function saveSettings(input: unknown): Promise<ActionResult> {
 
   const parsed = settingsSchema.safeParse(input);
   if (!parsed.success) {
-    return actionFailure(
-      "Revisá los campos marcados.",
-      fieldErrors(parsed.error),
-    );
+    return actionFailure(copy.admin.checkFields, fieldErrors(parsed.error));
   }
   const settings = parsed.data;
 

@@ -7,6 +7,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { signOutAdmin } from "./actions";
+import * as copy from "@/lib/copy/es";
 
 export function UserMenu({ name, email }: { name: string; email: string }) {
   const initial = (name || email).charAt(0).toUpperCase();
@@ -29,9 +30,9 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
 
       <SidebarMenuItem>
         <form action={signOutAdmin} className="w-full">
-          <SidebarMenuButton type="submit" tooltip="Cerrar sesión">
+          <SidebarMenuButton type="submit" tooltip={copy.admin.nav.signOut}>
             <LogOut />
-            <span>Cerrar sesión</span>
+            <span>{copy.admin.nav.signOut}</span>
           </SidebarMenuButton>
         </form>
       </SidebarMenuItem>

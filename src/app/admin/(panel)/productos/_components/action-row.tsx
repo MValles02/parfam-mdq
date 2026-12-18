@@ -30,6 +30,9 @@ import {
   deleteProduct,
 } from "../actions";
 import { getAdminProductPath } from "../paths";
+import * as copy from "@/lib/copy/es";
+
+const text = copy.admin.products;
 
 /**
  * The status chip, publish switch and action menu render in non-adjacent table
@@ -52,7 +55,7 @@ export function StatusChip({ isPublished }: { isPublished: boolean }) {
           isPublished ? "bg-success-foreground" : "bg-muted-foreground/60",
         )}
       />
-      {isPublished ? "Publicado" : "Borrador"}
+      {copy.labels.productStatus[isPublished ? "PUBLISHED" : "DRAFT"]}
     </span>
   );
 }
@@ -85,7 +88,7 @@ export function VisibleSwitch({
       checked={isPublished}
       onCheckedChange={toggleStatus}
       disabled={isPending}
-      aria-label={`Visible en la tienda: ${name}`}
+      aria-label={text.visible(name)}
     />
   );
 }
@@ -104,7 +107,7 @@ export function ActionMenu({ id, name }: { id: string; name: string }) {
         toast.error(result.message);
         return;
       }
-      toast.success("Producto duplicado.");
+      toast.success(text.duplicated);
       router.push(getAdminProductPath(result.data.id));
     });
   }
@@ -117,7 +120,7 @@ export function ActionMenu({ id, name }: { id: string; name: string }) {
         return;
       }
       setIsDeleteConfirmationOpen(false);
-      toast.success("Producto eliminado.");
+      toast.success(text.deleted);
       router.refresh();
     });
   }
@@ -126,7 +129,10 @@ export function ActionMenu({ id, name }: { id: string; name: string }) {
     <>
       <div className="flex items-center justify-end gap-1.5">
         <Button variant="outline" size="icon" asChild>
-          <Link href={getAdminProductPath(id)} aria-label={`Editar ${name}`}>
+          <Link
+            href={getAdminProductPath(id)}
+            aria-label={text.editNamed(name)}
+          >
             <Pencil />
           </Link>
         </Button>
@@ -136,7 +142,7 @@ export function ActionMenu({ id, name }: { id: string; name: string }) {
             <Button
               variant="outline"
               size="icon"
-              aria-label={`Más acciones para ${name}`}
+              aria-label={text.moreActions(name)}
             >
               <MoreVertical />
             </Button>
@@ -144,17 +150,17 @@ export function ActionMenu({ id, name }: { id: string; name: string }) {
           <DropdownMenuContent align="end">
             <DropdownMenuItem asChild>
               <Link href={getAdminProductPath(id)}>
-                <Pencil /> Editar
+                <Pencil /> {copy.admin.edit}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem disabled={isDuplicating} onSelect={duplicate}>
-              <Copy /> Duplicar
+              <Copy /> {text.duplicate}
             </DropdownMenuItem>
             <DropdownMenuItem
               variant="destructive"
               onSelect={() => setIsDeleteConfirmationOpen(true)}
             >
-              <Trash2 /> Eliminar
+              <Trash2 /> {text.delete}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -166,15 +172,12 @@ export function ActionMenu({ id, name }: { id: string; name: string }) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar &ldquo;{name}&rdquo;?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta acción no se puede deshacer. El producto se va a borrar del
-              catálogo; los pedidos ya hechos con él no se ven afectados.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{text.deleteTitle(name)}</AlertDialogTitle>
+            <AlertDialogDescription>{text.deleteBody}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeleting}>
-              Cancelar
+              {text.cancel}
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
@@ -184,7 +187,7 @@ export function ActionMenu({ id, name }: { id: string; name: string }) {
                 deleteCurrentProduct();
               }}
             >
-              Eliminar
+              {text.delete}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

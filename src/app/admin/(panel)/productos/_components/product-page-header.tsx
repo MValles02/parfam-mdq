@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ADMIN_PRODUCTS_PATH } from "../paths";
+import * as copy from "@/lib/copy/es";
 
 /** Breadcrumb and title shared by the new-product and edit-product pages. */
 export function ProductPageHeader({
@@ -7,7 +8,7 @@ export function ProductPageHeader({
   title,
   subtitle,
 }: {
-  /** Text after "Productos ·" in the breadcrumb. */
+  /** Text after the products link in the breadcrumb. */
   breadcrumb: string;
   title: string;
   subtitle?: string;
@@ -16,7 +17,7 @@ export function ProductPageHeader({
     <div className="border-b px-8 py-7">
       <p className="text-xs text-muted-foreground">
         <Link href={ADMIN_PRODUCTS_PATH} className="hover:text-foreground">
-          Productos
+          {copy.admin.products.title}
         </Link>
         {` · ${breadcrumb}`}
       </p>

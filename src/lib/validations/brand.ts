@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { optionalText } from "@/lib/validations/product";
+import * as copy from "@/lib/copy/es";
 
 /**
  * The `Brand` slug stays unchanged because it is the `marca` filter value in
@@ -10,8 +11,8 @@ export const brandSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "El nombre es obligatorio.")
-    .max(120, "Nombre muy largo."),
+    .min(1, copy.admin.nameRequired)
+    .max(120, copy.admin.nameTooLong),
   country: optionalText(80),
 });
 

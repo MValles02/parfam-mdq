@@ -142,3 +142,4 @@ The panel lives in `src/app/admin/`, behind one administrator account (`User`, r
 - Prices are ARS, stored as `Decimal` and formatted es-AR (`$ 100.000`) by `formatArsPrice` in `src/lib/catalog.ts`.
 - Phones are stored in E.164 and shown in local format (`src/lib/whatsapp.ts`).
 - Names sort with Spanish collation; admin times show as relative dates (`src/lib/date.ts`).
+- All UI text, store and admin, including toasts and action and validation messages, lives in `src/lib/copy/es.ts`; lint (`parfam/no-literal-text`) rejects text written into JSX.

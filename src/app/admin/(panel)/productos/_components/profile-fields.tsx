@@ -16,6 +16,7 @@ import {
 import type { ProductFormInput } from "@/lib/validations/product";
 import { CharacteristicBar } from "./characteristic-bar";
 import { PercentageField, type PercentageFieldName } from "./percentage-field";
+import * as copy from "@/lib/copy/es";
 
 /** Maps each `SeasonKey` (used for shared labels) to its form field. */
 const SEASON_FIELD_NAMES: Record<SeasonKey, PercentageFieldName> = {
@@ -60,11 +61,11 @@ export function ProfileFields({
     <div id="perfil" className="mt-5 flex scroll-mt-24 flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
         <span className="text-[11px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
-          Perfil
+          {copy.admin.products.profile.title}
         </span>
         {communityVotes ? (
           <span className="text-xs text-muted-foreground">
-            Votos de la comunidad: {communityVotes}
+            {copy.admin.products.profile.votes(communityVotes)}
           </span>
         ) : null}
       </div>
@@ -93,7 +94,7 @@ export function ProfileFields({
 
       <div className="grid gap-4 md:grid-cols-3">
         <Field
-          label="Colección"
+          label={copy.admin.products.profile.collection}
           htmlFor="collection"
           isAutofilled={isAutofilled}
           error={errors.collection?.message}
@@ -107,7 +108,7 @@ export function ProfileFields({
                 id="collection"
                 value={field.value ?? ""}
                 className="bg-background"
-                placeholder="Sauvage"
+                placeholder={copy.admin.products.profile.collectionPlaceholder}
               />
             )}
           />
@@ -116,7 +117,7 @@ export function ProfileFields({
         <CommunityScoreField
           control={control}
           name="longevity"
-          label="Duración (longevidad)"
+          label={copy.admin.products.profile.longevity}
           max={5}
           hint={LONGEVITY_HINT}
           isAutofilled={isAutofilled}
@@ -126,7 +127,7 @@ export function ProfileFields({
         <CommunityScoreField
           control={control}
           name="sillage"
-          label="Estela (sillage)"
+          label={copy.admin.products.profile.sillage}
           max={4}
           hint={SILLAGE_HINT}
           isAutofilled={isAutofilled}
@@ -134,13 +135,13 @@ export function ProfileFields({
         />
       </div>
 
-      <Field label="Intensidad">
+      <Field label={copy.admin.products.profile.intensity}>
         <Controller
           control={control}
           name="intensity"
           render={({ field }) => (
             <CharacteristicBar
-              label="Intensidad"
+              label={copy.admin.products.profile.intensity}
               value={field.value}
               onChange={field.onChange}
             />

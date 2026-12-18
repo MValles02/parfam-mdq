@@ -5,6 +5,7 @@ import { z } from "zod";
 import { authConfig } from "@/lib/auth.config";
 import { prisma } from "@/lib/db";
 import { getClientIp, rateLimit, resetRateLimit } from "@/lib/rate-limit";
+import * as copy from "@/lib/copy/es";
 
 const credentialsSchema = z.object({
   email: z.email(),
@@ -48,7 +49,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Credentials({
       credentials: {
         email: { label: "Email", type: "email" },
-        password: { label: "Contraseña", type: "password" },
+        password: { label: copy.admin.login.password, type: "password" },
       },
       async authorize(credentials, request) {
         const parsed = credentialsSchema.safeParse(credentials);

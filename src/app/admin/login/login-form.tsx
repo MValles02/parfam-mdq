@@ -8,6 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RETURN_TO_PARAM } from "@/lib/auth.config";
 import { authenticate, type LoginState } from "./actions";
+import * as copy from "@/lib/copy/es";
+
+const text = copy.admin.login;
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -20,10 +23,10 @@ function SubmitButton() {
       {pending ? (
         <>
           <LoaderCircle className="animate-spin" />
-          Entrando...
+          {text.submitting}
         </>
       ) : (
-        "Entrar"
+        text.submit
       )}
     </Button>
   );
@@ -44,7 +47,7 @@ export function LoginForm({ returnTo }: { returnTo?: string }) {
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="email" className="text-sm font-semibold">
-          Email
+          {text.email}
         </Label>
         <Input
           id="email"
@@ -59,7 +62,7 @@ export function LoginForm({ returnTo }: { returnTo?: string }) {
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="password" className="text-sm font-semibold">
-          Contraseña
+          {text.password}
         </Label>
         <div className="relative">
           <Input
@@ -79,7 +82,7 @@ export function LoginForm({ returnTo }: { returnTo?: string }) {
             onClick={() => setShowPassword((value) => !value)}
             className="absolute top-1 right-1 h-10 rounded px-2.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
           >
-            {showPassword ? "Ocultar" : "Mostrar"}
+            {showPassword ? text.hide : text.show}
           </button>
         </div>
       </div>

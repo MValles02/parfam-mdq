@@ -1,7 +1,8 @@
 import { siteDefaults } from "@/lib/site";
 
 /**
- * Spanish (es-AR, voseo) UI copy for the store. Components read it as
+ * Spanish (es-AR, voseo) UI copy for the store and the admin panel (`admin`).
+ * Components read it as
  * `import * as copy from "@/lib/copy/es"`; each section is a named export so a
  * client bundle only carries the sections it reads. Amounts and phone numbers
  * arrive formatted: the catalogue never formats.
@@ -24,6 +25,7 @@ export const units = {
   /** "1 unidad", "3 unidades". */
   count: (n: number) => countOf(n, "unidad", "unidades"),
   ml: (n: number) => `${n} ml`,
+  mlUnit: "ml",
 } as const;
 
 export const labels = {
@@ -58,6 +60,12 @@ export const labels = {
     DECANT: "Decant",
   },
   productStatus: { DRAFT: "Borrador", PUBLISHED: "Publicado" },
+  orderStatus: {
+    PENDING: "Pendiente",
+    CONFIRMED: "Confirmado",
+    DELIVERED: "Entregado",
+    CANCELLED: "Cancelado",
+  },
   pyramidLevel: {
     TOP: "Notas de salida",
     MIDDLE: "Notas de corazón",
@@ -614,5 +622,463 @@ export const concentrations = {
   next: {
     title: "¿Frasco entero o decant?",
     body: "Cuál te conviene según lo que buscás",
+  },
+} as const;
+
+/** Admin panel. */
+const r2NotConfigured = "Cloudflare R2 todavía no está configurado.";
+
+export const admin = {
+  panel: "Panel",
+  defaultName: "Admin",
+  greeting: (name: string) => `Hola, ${name}`,
+  justNow: "recién",
+  all: "Todos",
+  save: "Guardar",
+  edit: "Editar",
+  choose: "Elegir",
+  add: "Agregar",
+  /** Badge on a field prefilled from the reference catalogue. */
+  auto: "Auto",
+  unspecified: "Sin especificar",
+  combobox: {
+    search: "Buscar…",
+    empty: "Sin resultados.",
+    searching: "Buscando…",
+    create: (name: string) => `Crear «${name}»`,
+  },
+  /** "3 de 12" rows shown. */
+  shownOf: (shown: number, total: number) => `${shown} de ${total}`,
+  noMatches: (things: string) =>
+    `No hay ${things} que coincidan con la búsqueda.`,
+  checkData: "Revisá los datos.",
+  checkFields: "Revisá los campos marcados.",
+  invalidData: "Datos inválidos.",
+  nameRequired: "El nombre es obligatorio.",
+  nameTooLong: "El nombre es muy largo.",
+  unsaved: "Cambios sin guardar",
+  discard: "Descartar",
+  saved: "Guardado",
+  maxChars: (max: number) => `No puede superar los ${max} caracteres.`,
+  /** Plural of an order or product status label: "Pendientes". */
+  plural: (label: string) => `${label}s`,
+  nav: {
+    home: "Inicio",
+    orders: "Pedidos",
+    products: "Productos",
+    brands: "Marcas",
+    settings: "Configuración",
+    more: "Más",
+    viewStore: "Ver la tienda",
+    signOut: "Cerrar sesión",
+    backToStore: "← Volver a la tienda",
+  },
+  login: {
+    title: "Entrar al panel",
+    email: "Email",
+    password: "Contraseña",
+    show: "Mostrar",
+    hide: "Ocultar",
+    submit: "Entrar",
+    submitting: "Entrando...",
+    checkEmail: "Revisá el email.",
+    passwordMissing: "Escribí tu contraseña.",
+    invalid: "Email o contraseña incorrectos.",
+  },
+  error: {
+    lead: "Tuvimos un problema al cargar esta página. Probá de nuevo.",
+    goToPanel: "Ir al panel",
+  },
+  dashboard: {
+    toResolve: "Para resolver",
+    pendingOrders: "Pedidos pendientes",
+    oldestPending: (when: string) => `El más viejo: ${when}`,
+    nothingPending: "Nada esperando confirmación",
+    drafts: "Borradores",
+    withoutImages: "Publicados sin foto",
+    withoutVariants: "Publicados sin presentaciones activas",
+    last7Days: "Pedidos de los últimos 7 días",
+    last7DaysLead: "Según el estado actual de cada pedido.",
+    received: "Pedidos recibidos",
+    statusNow: (label: string) => `${label}s ahora`,
+    confirmedTotal: "Total de confirmados y entregados (estado actual):",
+    recent: "Pedidos recientes",
+    recentLead: "Los últimos 5, con su estado actual.",
+    columns: ["Pedido", "Cliente", "Items", "Estado", "Total", "Fecha"],
+  },
+  orders: {
+    title: "Pedidos",
+    one: "Pedido",
+    heading: (number: string) => `Pedido ${number}`,
+    summary: (pending: number, confirmed: number, delivered: number) =>
+      `${pending} pendientes · ${confirmed} confirmados · ${delivered} entregados`,
+    search: "Número o nombre",
+    list: "Lista de pedidos",
+    detail: "Detalle del pedido",
+    things: "pedidos",
+    none: "Todavía no entró ningún pedido.",
+    back: "← Volver a pedidos",
+    notFound: "Ese pedido ya no existe.",
+    pick: "Elegí un pedido de la lista",
+    cancelled: "Este pedido está cancelado.",
+    customer: "Cliente",
+    copyPhone: "Copiar teléfono",
+    phoneCopied: "Teléfono copiado.",
+    phoneCopyFailed: "No se pudo copiar el teléfono.",
+    openChat: "Abrir chat",
+    items: "Items",
+    itemColumns: ["Producto", "Cant.", "Precio al pedir"],
+    total: "Total",
+    notes: "Notas del admin · solo las ve el panel",
+    notesPlaceholder: "Ej: pagó por transferencia, retira el sábado...",
+    saveNotes: "Guardar notas",
+    notesSaved: "Notas guardadas.",
+    statusUpdated: "Estado actualizado.",
+    moveTo: (label: string) => `Pasar a ${label}`,
+    cancel: "Cancelar pedido",
+    invalidTransition: "Ese cambio de estado no está permitido.",
+  },
+  brands: {
+    title: "Marcas",
+    lead: "El dataset trae la marca en formato slug (lancome, jean-paul-gaultier): corregí acá el nombre que se muestra en la tienda.",
+    search: "Buscar marca o slug",
+    uncorrected: (n: number) =>
+      `${n} ${plural(n, "marca muestra", "marcas muestran")} el slug en lugar del nombre.`,
+    showAll: "Ver todas",
+    showOnly: "Ver solo esas",
+    things: "marcas",
+    none: "Todavía no hay productos con marca asignada.",
+    nameOf: (slug: string) => `Nombre de ${slug}`,
+    countryOf: (slug: string) => `País de ${slug}`,
+    columns: ["Slug", "Nombre", "País", "Productos"],
+    updated: "Marca actualizada.",
+  },
+  settings: {
+    title: "Configuración",
+    lead: "Número de WhatsApp, textos de la marca y redes.",
+    saved: "Configuración guardada.",
+    whatsapp: "WhatsApp",
+    number: "Número",
+    numberHint: "Con código de país y de área, ej. +54 9 223 616 3910.",
+    template: "Plantilla del mensaje",
+    templateMissing: "Escribí la plantilla del mensaje.",
+    templateLong: "La plantilla es muy larga.",
+    placeholdersTitle: "Variables disponibles (tocá una para agregarla)",
+    placeholders: {
+      brand: "Nombre de la marca",
+      items: "Cada producto del pedido, uno por línea",
+      total: "Total del pedido",
+      name: "Nombre del cliente",
+      number: "Número de pedido, ej. PM-0001",
+    },
+    missingDetail: (items: string, total: string) =>
+      `La plantilla no tiene ${items} ni ${total}`,
+    missingDetailBody:
+      "El pedido se crea igual, pero el mensaje de WhatsApp no va a mostrar el detalle. Si fue sin querer, agregalos de nuevo.",
+    social: "Redes sociales",
+    instagram: "Instagram",
+    instagramHint: "Sin arroba, ej. parfam_mdq",
+    store: "Tienda",
+    shipping: "Info de envío",
+    shippingHint:
+      "Se muestra en el checkout, Cómo comprar, Contacto y la pantalla de gracias.",
+    seo: "SEO",
+    seoTitle: "Título por defecto",
+    seoTitleHint: (length: number) =>
+      `${length}/70 · El que usan Google y las redes en cualquier página que no defina uno propio.`,
+    seoDescription: "Descripción por defecto",
+    noTitle: "Sin título",
+    noDescription: "Sin descripción",
+    preview: "Vista previa del mensaje",
+    previewTitle: "Así lo recibís",
+    previewTo: (number: string) => `a wa.me/${number}`,
+    /** Made-up order for the message preview. */
+    sample: {
+      brand: "Casa Ejemplo",
+      customer: "Lucía Pérez",
+      items: [
+        { productName: "Eau de Prueba", variantLabel: "Decant 10 ml" },
+        { productName: "Noche Clara", variantLabel: "Frasco entero" },
+      ],
+    },
+  },
+  products: {
+    title: "Productos",
+    one: "Producto",
+    new: "Nuevo producto",
+    newCrumb: "Nuevo",
+    summary: (published: number, drafts: number) =>
+      `${published} publicados · ${drafts} en borrador`,
+    search: "Buscar producto o marca",
+    things: "productos",
+    none: "Todavía no cargaste ningún producto.",
+    tapPrice: "Tocá un precio para cambiarlo.",
+    columns: ["Producto", "Presentaciones", "Ficha", "Estado", "Visible"],
+    noActiveVariants: "Sin presentaciones activas",
+    /** "Decant 5 · 10 ml". */
+    decantSizes: (sizes: string) => `Decant ${sizes} ml`,
+    sheet: (done: number, total: number) => `Ficha: ${done} de ${total}`,
+    sheetParts: {
+      variant: "presentación",
+      description: "descripción",
+      photo: "foto",
+    },
+    missing: (parts: string) => `Falta ${parts}`,
+    complete: "Completa",
+    publishRule:
+      "Para publicar un producto hace falta al menos una presentación activa y la descripción. La foto es recomendada, no obligatoria.",
+    visible: (name: string) => `Visible en la tienda: ${name}`,
+    editNamed: (name: string) => `Editar ${name}`,
+    moreActions: (name: string) => `Más acciones para ${name}`,
+    duplicate: "Duplicar",
+    duplicated: "Producto duplicado.",
+    delete: "Eliminar",
+    deleted: "Producto eliminado.",
+    deleteTitle: (name: string) => `¿Eliminar “${name}”?`,
+    deleteBody:
+      "Esta acción no se puede deshacer. El producto se va a borrar del catálogo; los pedidos ya hechos con él no se ven afectados.",
+    cancel: "Cancelar",
+    ok: "OK",
+    price: (product: string, variant: string) =>
+      `Precio: ${product} ${variant}`,
+    changePrice: (product: string, variant: string) =>
+      `Cambiar precio: ${product} ${variant}`,
+    variantActive: (product: string, variant: string) =>
+      `Presentación activa: ${product} ${variant}`,
+    checkPrice: "Revisá el precio.",
+    preview: "Vista previa",
+    toDraft: "Pasar a borrador",
+    publish: "Publicar",
+    published: "Producto publicado.",
+    draftSaved: "Borrador guardado.",
+    start: "Buscá la fragancia arriba para arrancar, o cargala a mano.",
+    reference: {
+      title: "Buscar en el catálogo de referencia",
+      description:
+        "Más de 140.000 fragancias. Al elegir una se precargan notas, acordes y perfil.",
+      unlink: "Desvincular",
+      adopted:
+        "Ficha precargada desde el catálogo de referencia. Revisá y corregí lo que haga falta.",
+      viewOnFragrantica: "Ver en Fragrantica",
+      modeLabel: "Cómo cargar el producto",
+      modes: {
+        reference: [
+          "Buscar en la referencia",
+          "Precarga notas, acordes y perfil.",
+        ],
+        blank: ["Empezar de cero", "Cargás todos los datos a mano."],
+      },
+      search: "Escribí el nombre o la marca",
+      /** "8 coincidencias", or "8+ coincidencias" when the list is capped. */
+      matches: (n: number, capped: boolean) =>
+        `${n}${capped ? "+" : ""} ${plural(n, "coincidencia", "coincidencias")}`,
+      alreadyHave: "Ya lo tenés",
+      noNotes: "Sin notas",
+      notFound: (query: string) => `No encontramos «${query}» en el catálogo`,
+      notFoundBody:
+        "Buscala en Fragrantica para ver sus notas y cargala a mano acá abajo.",
+      searchFragrantica: "Buscar en Fragrantica",
+      manual: "Cargar a mano",
+      notInCatalog: "¿No está en el catálogo?",
+      manualLink: "Cargalo a mano",
+      notes: (names: string) => `Notas: ${names}`,
+      useData: "Usar estos datos",
+      prefilled: (name: string) => `Precargamos la ficha desde «${name}».`,
+      existing: (name: string) => `Ya lo tenés cargado como «${name}».`,
+      openExisting: "Abrir el existente",
+      unlinked:
+        "Desvinculamos la referencia y limpiamos los datos de la comunidad.",
+      pictureFailed:
+        "No pudimos traer la foto de referencia; podés subirla a mano.",
+    },
+    fragrance: {
+      title: "Ficha de la fragancia",
+      prefilledFrom: (name: string) =>
+        `Precargada desde «${name}». Revisá y corregí lo que haga falta.`,
+      blank: "Cargala a mano: ningún campo viene precargado.",
+      name: "Nombre",
+      namePlaceholder: "Sauvage Elixir",
+      year: "Año",
+      concentration: "Concentración",
+      concentrationHint: "El dataset no la trae: va a mano.",
+      gender: "Género",
+      description: "Descripción para el cliente",
+      descriptionHint:
+        "Escribila vos: el texto del catálogo de referencia está en inglés y no se publica.",
+      descriptionPlaceholder: "Cómo huele, cuánto dura, cuándo usarlo…",
+      referenceText:
+        "Ver el texto en inglés de la referencia (interno, no se publica)",
+      accords: "Acordes",
+      accordIntensity: (name: string) => `Intensidad del acorde ${name}`,
+      removeAccord: (name: string) => `Quitar el acorde ${name}`,
+      accordSearch: "Buscar acorde…",
+      accordEmpty: "No hay ningún acorde con ese nombre.",
+      brand: "Marca",
+      newBrand: (name: string) => `Se va a crear la marca «${name}».`,
+      brandSearch: "Buscar o escribir la marca",
+      brandEmpty:
+        "Ninguna marca con ese nombre. Escribila entera para crearla.",
+      perfumer: "Perfumista",
+      removePerfumer: (name = "este perfumista") => `Quitar a ${name}`,
+      perfumerSearch: "Buscar perfumista…",
+      perfumerEmpty: "Ninguno con ese nombre.",
+    },
+    pyramid: {
+      alreadyIn: (note: string, level: string) =>
+        `«${note}» ya está en ${level.toLowerCase()}.`,
+      alreadyListed: (note: string) => `«${note}» ya está en la lista.`,
+      intensity: (note: string) => `Intensidad de ${note}`,
+      remove: (note: string) => `Quitar ${note}`,
+      pyramid: "Pirámide",
+      flat: "Lista sin niveles",
+      notes: "Notas",
+      search: "Buscar nota…",
+      empty: "No hay ninguna nota con ese nombre.",
+    },
+    profile: {
+      title: "Perfil",
+      votes: (n: number) => `Votos de la comunidad: ${n}`,
+      collection: "Colección",
+      collectionPlaceholder: "Sauvage",
+      longevity: "Duración (longevidad)",
+      sillage: "Estela (sillage)",
+      intensity: "Intensidad",
+    },
+    seo: {
+      title: "SEO y enlace",
+      description:
+        "Si los dejás vacíos, la tienda usa el nombre y la descripción del producto.",
+      slug: "Dirección del producto",
+      slugHint: "Se arma sola con la marca y el nombre si la dejás vacía.",
+      slugPlaceholder: "dior-sauvage-elixir",
+      sourceUrl: "Link de Fragrantica",
+      sourceUrlHint:
+        "Referencia interna, por si hay que volver a mirar la ficha original.",
+      sourceUrlPlaceholder: "https://www.fragrantica.com/perfume/…",
+      seoTitle: "Título SEO",
+      seoDescription: "Descripción SEO",
+    },
+    variants: {
+      title: "Presentaciones y precios",
+      description:
+        "No hay stock: si algo no está disponible, lo desactivás y deja de verse en la tienda.",
+      columns: ["Tipo", "Tamaño", "Precio (ARS)", "SKU", "Disponible"],
+      add: "Agregar presentación",
+      size: "Tamaño en mililitros",
+      price: "Precio en pesos",
+      skuPlaceholder: "SKU (opcional)",
+      sku: "SKU de esta presentación",
+      active: "Activa",
+      hidden: "Oculta",
+      remove: "Eliminar esta presentación",
+    },
+    images: {
+      title: "Fotos",
+      description:
+        "Fotos propias. Las imágenes de Fragrantica son referencia interna y no se publican.",
+      r2Missing:
+        "La subida de fotos se habilita cuando estén las credenciales de Cloudflare R2.",
+      drop: "Arrastrá las fotos acá o hacé click para elegirlas",
+      /** "JPG, PNG, WEBP o AVIF · hasta 8 MB por foto". */
+      formats: (formats: string, mb: number) =>
+        `${formats} · hasta ${mb} MB por foto`,
+      importing: "Importando foto de referencia…",
+      main: "Principal",
+      moveLeft: "Mover a la izquierda",
+      markMain: "Marcar como principal",
+      remove: "Eliminar imagen",
+      moveRight: "Mover a la derecha",
+      uploadFailed: (file: string) =>
+        `No pudimos subir "${file}". Probá de nuevo.`,
+      rejected: (file: string, reason = "archivo inválido") =>
+        `"${file}" no se pudo agregar: ${reason}`,
+      r2NotConfigured,
+      r2NotConfiguredAsk: `${r2NotConfigured} Avisale al equipo para cargar las credenciales.`,
+      invalid: "Esa imagen no es válida.",
+      formatNotAllowed: "Ese formato de imagen no está permitido.",
+      tooLarge: (mb: number) => `La imagen no puede pesar más de ${mb} MB.`,
+      alreadySaved: "Esa imagen ya está guardada en un producto.",
+      invalidReference: "Esa referencia no es válida.",
+      referenceTooLarge: "La foto de referencia pesa más de lo permitido.",
+      referenceNotImage: "La foto de referencia no es una imagen válida.",
+      fragranticaUnreachable:
+        "No pudimos conectarnos con Fragrantica. Probá de nuevo.",
+      fragranticaNoPhoto: "Fragrantica no tiene esa foto disponible.",
+      downloadFailed:
+        "No pudimos descargar la foto de referencia. Probá de nuevo.",
+    },
+    errors: {
+      productGone: "Ese producto ya no existe.",
+      referenceGone: "Esa fragancia ya no está en el catálogo de referencia.",
+      referenceMissing: "La fragancia de referencia ya no existe.",
+      alreadyLoaded: (name: string) =>
+        `Esa fragancia ya está cargada en «${name}».`,
+      noteTooShort: "El nombre de la nota es muy corto.",
+      noteInvalid: "Ese nombre no sirve como nota.",
+      perfumerTooShort: "El nombre del perfumista es muy corto.",
+      perfumerInvalid: "Ese nombre no sirve como perfumista.",
+      notesGone: "Alguna de las notas ya no existe.",
+      accordsGone: "Alguno de los acordes ya no existe.",
+      perfumersGone: "Alguno de los perfumistas ya no existe.",
+      variantGone: "Esa presentación ya no existe.",
+      noActiveVariant:
+        "No tiene ninguna presentación activa: no se puede publicar.",
+      noDescription: "Le falta la descripción: no se puede publicar.",
+      lastActiveVariant:
+        "Es la única presentación activa de un producto publicado: pasalo a borrador primero.",
+    },
+    validation: {
+      enterPrice: "Poné un precio.",
+      priceFormat: "Usá sólo números, con hasta dos decimales.",
+      pricePositive: "El precio tiene que ser mayor a cero.",
+      longevityRange: "La longevidad va de 1 a 5.",
+      sillageRange: "La estela va de 1 a 4.",
+      twoDecimals: "Hasta dos decimales.",
+      wholeMl: "Los mililitros van sin decimales.",
+      minMl: `Tiene que ser al menos ${units.ml(1)}.`,
+      maxMl: "¿Más de un litro? Revisá el dato.",
+      brandRequired: "La marca es obligatoria.",
+      fullUrl: "Pegá un link completo (https://…).",
+      yearTooOld: "Año demasiado antiguo.",
+      yearTooNew: (max: number) => `El año no puede pasar de ${max}.`,
+      slugFormat: "Sólo minúsculas, números y guiones.",
+      notePositions:
+        "Todas las notas necesitan una posición (salida, corazón, fondo) o ninguna.",
+      duplicateAccord: "Ese acorde ya está cargado.",
+      testerRetired:
+        "Los testers ya no se venden: elegí frasco entero o decant.",
+      duplicateVariant: (kind: string, sizeMl: number | null) =>
+        `Ya cargaste ${kind}${sizeMl ? ` de ${units.ml(sizeMl)}` : ""}.`,
+      publishNeedsVariant:
+        "Para publicarlo necesitás al menos una presentación activa con precio.",
+      publishNeedsDescription: "Escribí la descripción antes de publicarlo.",
+      onePrimaryImage: "Marcá una (y sólo una) foto como principal.",
+    },
+    publishPanel: {
+      title: "Para publicar",
+      requirements: (done: number, total: number) =>
+        `Requisitos: ${done} de ${total}`,
+      checklist: {
+        nameAndBrand: "Nombre y marca",
+        activeVariant: "Una presentación activa",
+        description: "Descripción",
+      },
+      descriptionLength: (n: number) => `${n} caracteres de descripción`,
+      noVariants: "Todavía no cargaste presentaciones.",
+      visibleVariants: (active: number, total: number) =>
+        `${active} de ${total} ${plural(total, "presentación se va", "presentaciones se van")} a ver en la tienda`,
+      importingPicture: "Trayendo la foto de referencia…",
+      viewReference: "Ver la referencia en Fragrantica",
+      featured: "Destacado",
+      sectionsLabel: "Secciones",
+      sections: {
+        "#basicos": "Datos básicos",
+        "#fotos": "Fotos",
+        "#precios": "Precios",
+        "#descripcion": "Descripción",
+        "#perfil": "Perfil",
+        "#mas-datos": "Más datos",
+      },
+    },
   },
 } as const;

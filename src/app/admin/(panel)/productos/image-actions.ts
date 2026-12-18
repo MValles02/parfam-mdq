@@ -19,24 +19,27 @@ import {
   isR2Configured,
   putR2Object,
 } from "@/lib/r2";
+import * as copy from "@/lib/copy/es";
 
-const R2_NOT_CONFIGURED_MESSAGE =
-  "Cloudflare R2 todavía no está configurado. Avisale al equipo para cargar las credenciales.";
+const R2_NOT_CONFIGURED_MESSAGE = copy.admin.products.images.r2NotConfiguredAsk;
 
 const REFERENCE_PICTURE_TOO_LARGE_MESSAGE =
-  "La foto de referencia pesa más de lo permitido.";
+  copy.admin.products.images.referenceTooLarge;
 
 const uploadRequestSchema = z.object({
   fileName: z.string().trim().min(1).max(200),
   contentType: z.enum(
     Object.keys(EXTENSION_BY_CONTENT_TYPE) as [string, ...string[]],
-    "Ese formato de imagen no está permitido.",
+    copy.admin.products.images.formatNotAllowed,
   ),
   sizeBytes: z
     .number()
     .int()
     .positive()
-    .max(MAX_IMAGE_BYTES, "La imagen no puede pesar más de 8 MB."),
+    .max(
+      MAX_IMAGE_BYTES,
+      copy.admin.products.images.tooLarge(MAX_IMAGE_BYTES / 1024 ** 2),
+    ),
 });
 
 export async function requestUploadUrl(input: {
@@ -49,7 +52,8 @@ export async function requestUploadUrl(input: {
   const parsedInput = uploadRequestSchema.safeParse(input);
   if (!parsedInput.success) {
     return actionFailure(
-      parsedInput.error.issues[0]?.message ?? "Esa imagen no es válida.",
+      parsedInput.error.issues[0]?.message ??
+        copy.admin.products.images.invalid,
     );
   }
 
@@ -87,10 +91,10 @@ export async function deleteUploadedImage(
   // Client-provided keys must be constrained to product images before any
   // bucket object can be deleted.
   if (!isProductStorageKey(storageKey)) {
-    return actionFailure("Esa imagen no es válida.");
+    return actionFailure(copy.admin.products.images.invalid);
   }
   if (!isR2Configured()) {
-    return actionFailure("Cloudflare R2 todavía no está configurado.");
+    return actionFailure(copy.admin.products.images.r2NotConfigured);
   }
 
   // This is a public POST endpoint (see AGENTS.md), so a client could ask for
@@ -103,7 +107,7 @@ export async function deleteUploadedImage(
     select: { id: true },
   });
   if (persistedImage) {
-    return actionFailure("Esa imagen ya está guardada en un producto.");
+    return actionFailure(copy.admin.products.images.alreadySaved);
   }
 
   await deleteR2Object(storageKey);
@@ -208,14 +212,14 @@ async function fetchAndValidateReferencePicture(
   } catch {
     return {
       ok: false,
-      message: "No pudimos conectarnos con Fragrantica. Probá de nuevo.",
+      message: copy.admin.products.images.fragranticaUnreachable,
     };
   }
 
   if (response.status !== 200) {
     return {
       ok: false,
-      message: "Fragrantica no tiene esa foto disponible.",
+      message: copy.admin.products.images.fragranticaNoPhoto,
     };
   }
 
@@ -242,7 +246,7 @@ async function fetchAndValidateReferencePicture(
     // leaking the underlying error to the client.
     return {
       ok: false,
-      message: "No pudimos descargar la foto de referencia. Probá de nuevo.",
+      message: copy.admin.products.images.downloadFailed,
     };
   }
 
@@ -255,7 +259,7 @@ async function fetchAndValidateReferencePicture(
   ) {
     return {
       ok: false,
-      message: "La foto de referencia no es una imagen válida.",
+      message: copy.admin.products.images.referenceNotImage,
     };
   }
 
@@ -277,7 +281,7 @@ export async function importReferencePicture(
 
   const parsedId = referenceIdSchema.safeParse(fragranceRefId);
   if (!parsedId.success) {
-    return actionFailure("Esa referencia no es válida.");
+    return actionFailure(copy.admin.products.images.invalidReference);
   }
 
   if (!isR2Configured()) {
@@ -289,9 +293,7 @@ export async function importReferencePicture(
     select: { pid: true },
   });
   if (!reference) {
-    return actionFailure(
-      "Esa fragancia ya no está en el catálogo de referencia.",
-    );
+    return actionFailure(copy.admin.products.errors.referenceGone);
   }
 
   const downloaded = await fetchAndValidateReferencePicture(reference.pid);

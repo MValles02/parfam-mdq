@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Five-step characteristic control. Administrators set these values directly;
@@ -23,7 +24,7 @@ export function CharacteristicBar({
           <button
             key={step}
             type="button"
-            aria-label={`${label}: ${step} de 5`}
+            aria-label={`${label}: ${copy.admin.shownOf(step, 5)}`}
             aria-pressed={isActive}
             // Selecting the active step clears the value without a page reload.
             onClick={() => onChange(value === step ? null : step)}

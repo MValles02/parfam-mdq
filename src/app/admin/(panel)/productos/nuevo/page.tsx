@@ -4,15 +4,19 @@ import { isR2Configured } from "@/lib/r2";
 import { env } from "@/lib/env";
 import { ProductForm } from "../_components/product-form";
 import { ProductPageHeader } from "../_components/product-page-header";
+import * as copy from "@/lib/copy/es";
 
-export const metadata: Metadata = { title: "Nuevo producto" };
+export const metadata: Metadata = { title: copy.admin.products.new };
 
 export default async function Page() {
   const accords = await listAccords();
 
   return (
     <>
-      <ProductPageHeader breadcrumb="Nuevo" title="Nuevo producto" />
+      <ProductPageHeader
+        breadcrumb={copy.admin.products.newCrumb}
+        title={copy.admin.products.new}
+      />
 
       <ProductForm
         product={null}

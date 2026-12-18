@@ -3,9 +3,10 @@ import Link from "next/link";
 import { siteDefaults } from "@/lib/site";
 import { LoginForm } from "./login-form";
 import { readReturnToParam } from "./return-to";
+import * as copy from "@/lib/copy/es";
 
 export const metadata: Metadata = {
-  title: "Entrar al panel",
+  title: copy.admin.login.title,
   robots: { index: false, follow: false },
 };
 
@@ -20,7 +21,7 @@ export default async function LoginPage(props: PageProps<"/admin/login">) {
             {siteDefaults.name}
           </span>
           <span className="pl-[0.42em] text-xs font-semibold tracking-[0.42em] text-muted-foreground uppercase">
-            Panel
+            {copy.admin.panel}
           </span>
         </div>
 
@@ -32,7 +33,7 @@ export default async function LoginPage(props: PageProps<"/admin/login">) {
           href="/"
           className="text-center text-sm text-muted-foreground hover:text-foreground"
         >
-          ← Volver a la tienda
+          {copy.admin.nav.backToStore}
         </Link>
       </div>
     </main>

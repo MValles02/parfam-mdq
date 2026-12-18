@@ -69,7 +69,7 @@ const REFERENCE_QUERY_MAX_LENGTH = 120;
  * permits a short stale response while the sitemap is recomputed in the
  * background.
  *
- * The "Se parece a" ranking (`src/lib/store/similarity.ts`) is precomputed
+ * The "similar perfumes" ranking (`src/lib/store/similarity.ts`) is precomputed
  * the same way, over every published product's accords, notes, profile,
  * collection, and perfumers, so any product change can shift another
  * product's ranking, not just this one's. `TAG_SIMILAR_PRODUCTS` covers that
@@ -449,7 +449,7 @@ export async function duplicateProduct(
 
   revalidatePath(ADMIN_PRODUCTS_PATH);
   // The copy is a DRAFT with no public page yet, so only the sitemap and
-  // "Se parece a" caches need invalidating; there is no slug to pass.
+  // "similar perfumes" caches need invalidating; there is no slug to pass.
   revalidateStore();
   return { ok: true, data: copy };
 }

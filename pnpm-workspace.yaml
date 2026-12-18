@@ -7,7 +7,7 @@ allowBuilds:
   prisma: true
 
 # Pin transitive dependencies to patched versions to clear pnpm audit
-# advisories: lodash, mysql2, and deepmerge-ts come from the prisma CLI;
+# advisories: lodash, mysql2, deepmerge-ts and effect come from the prisma CLI;
 # valibot comes from @t3-oss/env-nextjs and @hookform/resolvers. See the
 # "Runtime environment" section of docs/deployment.md. fast-uri comes from ajv (via
 # @hookform/resolvers and the prisma CLI).
@@ -17,3 +17,4 @@ overrides:
   valibot: ^1.4.2
   deepmerge-ts: ^8.0.0
   fast-uri: ^3.1.8
+  '@prisma/config>effect': ^3.22.1

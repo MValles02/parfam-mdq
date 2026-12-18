@@ -22,6 +22,7 @@ import { VariantKind } from "@/generated/prisma/enums";
 import { VARIANT_KIND_LABELS as variantKindLabels } from "@/lib/catalog";
 import type { ProductFormInput } from "@/lib/validations/product";
 import { cn } from "@/lib/utils";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Column template shared by the header and each row. Warning: Tailwind only
@@ -72,11 +73,9 @@ export function VariantEditor({
           "[&>span]:text-[10px] [&>span]:font-bold [&>span]:tracking-[0.14em] [&>span]:text-muted-foreground [&>span]:uppercase",
         )}
       >
-        <span>Tipo</span>
-        <span>Tamaño</span>
-        <span>Precio (ARS)</span>
-        <span>SKU</span>
-        <span>Disponible</span>
+        {copy.admin.products.variants.columns.map((column) => (
+          <span key={column}>{column}</span>
+        ))}
         <span />
       </div>
 
@@ -105,7 +104,7 @@ export function VariantEditor({
         className="flex items-center justify-center gap-2 rounded-md border border-dashed p-3.5 text-[13px] font-semibold text-muted-foreground hover:border-solid hover:text-foreground disabled:opacity-50"
       >
         <Plus className="size-4" />
-        Agregar presentación
+        {copy.admin.products.variants.add}
       </button>
 
       {error ? (
@@ -179,8 +178,8 @@ function VariantRow({
                 <div className="relative">
                   <Input
                     inputMode="numeric"
-                    placeholder="ml"
-                    aria-label="Tamaño en mililitros"
+                    placeholder={copy.units.mlUnit}
+                    aria-label={copy.admin.products.variants.size}
                     list={`${datalistId}-${variantKind}`}
                     className="bg-background pr-8"
                     value={ml.value ?? ""}
@@ -193,7 +192,7 @@ function VariantRow({
                     }}
                   />
                   <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground">
-                    ml
+                    {copy.units.mlUnit}
                   </span>
                 </div>
                 {fieldState.error ? (
@@ -217,7 +216,7 @@ function VariantRow({
                   <Input
                     inputMode="decimal"
                     placeholder="0"
-                    aria-label="Precio en pesos"
+                    aria-label={copy.admin.products.variants.price}
                     className="bg-background pl-7 font-semibold"
                     value={price.value ?? ""}
                     onChange={(e) => price.onChange(e.target.value)}
@@ -238,8 +237,8 @@ function VariantRow({
             render={({ field: sku, fieldState }) => (
               <div className="flex flex-col gap-1">
                 <Input
-                  placeholder="SKU (opcional)"
-                  aria-label="SKU de esta presentación"
+                  placeholder={copy.admin.products.variants.skuPlaceholder}
+                  aria-label={copy.admin.products.variants.sku}
                   className="bg-background"
                   value={sku.value ?? ""}
                   onChange={(e) => sku.onChange(e.target.value)}
@@ -264,7 +263,9 @@ function VariantRow({
                 !active.value && "text-muted-foreground",
               )}
             >
-              {active.value ? "Activa" : "Oculta"}
+              {active.value
+                ? copy.admin.products.variants.active
+                : copy.admin.products.variants.hidden}
             </span>
           </label>
 
@@ -274,7 +275,7 @@ function VariantRow({
               variant="outline"
               size="icon"
               onClick={onRemove}
-              aria-label="Eliminar esta presentación"
+              aria-label={copy.admin.products.variants.remove}
             >
               <Trash2 className="size-3.5" />
             </Button>

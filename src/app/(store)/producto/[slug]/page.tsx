@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONCENTRATION_LABELS, GENDER_LABELS } from "@/lib/catalog";
+import * as copy from "@/lib/copy/es";
 import { getSiteSettings } from "@/lib/settings";
 import {
   buildBreadcrumbJsonLd,
@@ -15,7 +16,6 @@ import {
   getSimilarProducts,
   type PublicProduct,
 } from "@/lib/store/queries";
-import { NOT_FOUND_TITLE } from "@/components/store/not-found-content";
 import { HOME_BREADCRUMB } from "@/components/store/content-page";
 import { JsonLd } from "@/components/store/json-ld";
 import { ProductCard } from "@/components/store/product-card";
@@ -63,13 +63,13 @@ const CRUMB_LINK_CLASS =
 function ProductBreadcrumb({ product }: { product: PublicProduct }) {
   return (
     <nav
-      aria-label="Miga de pan"
+      aria-label={copy.common.breadcrumb}
       className="pt-5 text-xs text-muted-foreground"
     >
       <ol className="flex flex-wrap items-center gap-x-2">
         <li>
           <Link href={catalogHref({})} className={CRUMB_LINK_CLASS}>
-            Catálogo
+            {copy.catalog.title}
           </Link>
         </li>
         <li aria-hidden>/</li>
@@ -101,7 +101,7 @@ export async function generateMetadata(
   const product = await getProductBySlug(slug);
   // Matches `not-found.tsx`; returning `{}` would let the site default title
   // replace it once the page hydrates.
-  if (!product) return { title: { absolute: NOT_FOUND_TITLE } };
+  if (!product) return { title: { absolute: copy.pages.notFound.title } };
 
   return buildPageMetadata({
     title: product.seoTitle ?? `${product.name} — ${product.brandName}`,
@@ -196,7 +196,7 @@ export default async function Page(props: PageProps<"/producto/[slug]">) {
             <a
               href={buildWhatsAppLink(
                 settings.whatsappNumber,
-                `¡Hola! Quería consultar por el ${product.name} de ${product.brandName}.`,
+                copy.whatsapp.product(product.name, product.brandName),
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -204,9 +204,9 @@ export default async function Page(props: PageProps<"/producto/[slug]">) {
             >
               <MessageCircle className="size-[18px] text-whatsapp" />
               <span>
-                ¿Dudas?{" "}
+                {copy.product.questions}{" "}
                 <span className="underline underline-offset-3">
-                  Preguntanos por WhatsApp
+                  {copy.product.askOnWhatsApp}
                 </span>
               </span>
             </a>
@@ -216,7 +216,9 @@ export default async function Page(props: PageProps<"/producto/[slug]">) {
         <section className="grid grid-cols-1 gap-x-14 lg:grid-cols-2">
           {product.accords.length > 0 ? (
             <div className="border-t pt-11">
-              <h2 className={`mb-5 ${SECTION_TITLE_CLASS}`}>A qué huele</h2>
+              <h2 className={`mb-5 ${SECTION_TITLE_CLASS}`}>
+                {copy.product.smellsLike}
+              </h2>
               <AccordBars accords={product.accords} />
             </div>
           ) : null}
@@ -234,7 +236,11 @@ export default async function Page(props: PageProps<"/producto/[slug]">) {
               <CollapsibleSection
                 className="border-t pt-11"
                 defaultOpenOnMobile
-                title={<h2 className={SECTION_TITLE_CLASS}>Descripción</h2>}
+                title={
+                  <h2 className={SECTION_TITLE_CLASS}>
+                    {copy.product.description}
+                  </h2>
+                }
               >
                 <p className="mt-4 max-w-prose text-base leading-relaxed">
                   {product.description}
@@ -266,7 +272,7 @@ export default async function Page(props: PageProps<"/producto/[slug]">) {
         {similarProducts.length > 0 ? (
           <section className="border-t py-11">
             <h2 className="text-[32px] font-extrabold tracking-[-0.025em]">
-              Si te gusta, probá también
+              {copy.product.similar}
             </h2>
             <SimilarProducts>
               {similarProducts.map((similarProduct) => (

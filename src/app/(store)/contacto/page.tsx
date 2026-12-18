@@ -22,14 +22,14 @@ import {
   getContentPageBreadcrumbs,
 } from "@/components/store/content-page";
 import { JsonLd } from "@/components/store/json-ld";
+import * as copy from "@/lib/copy/es";
 
-const PAGE_TITLE = "Contacto";
+const { title: PAGE_TITLE, description } = copy.pages.contact;
 const PAGE_PATH = "/contacto";
 
 export const metadata: Metadata = buildPageMetadata({
   title: PAGE_TITLE,
-  description:
-    "Escribinos por WhatsApp o Instagram. Entregas y retiro en Mar del Plata, a coordinar.",
+  description,
   path: PAGE_PATH,
 });
 
@@ -56,28 +56,23 @@ export default async function ContactPage() {
       <ContentPageBreadcrumb title={PAGE_TITLE} />
 
       <h1 className={CONTENT_PAGE_TITLE_CLASS}>{PAGE_TITLE}</h1>
-      <p className={CONTENT_PAGE_LEAD_CLASS}>
-        Si buscás algo en particular o tenés una duda, escribinos.
-      </p>
+      <p className={CONTENT_PAGE_LEAD_CLASS}>{copy.contact.lead}</p>
 
       <a
-        href={buildWhatsAppLink(
-          settings.whatsappNumber,
-          "¡Hola! Quería hacerles una consulta.",
-        )}
+        href={buildWhatsAppLink(settings.whatsappNumber, copy.whatsapp.general)}
         target="_blank"
         rel="noopener noreferrer"
         className="mt-10 flex items-center justify-center gap-2.5 rounded bg-whatsapp px-6 py-4 text-base font-semibold text-whatsapp-foreground hover:bg-whatsapp/90"
       >
         <MessageCircle className="size-5" />
-        Escribinos por WhatsApp
+        {copy.common.writeOnWhatsApp}
       </a>
 
       <div className="mt-10 flex flex-col gap-5 rounded border border-border bg-card p-6">
         <div className="flex items-center gap-3">
           <MessageCircle className="size-[18px] shrink-0 text-muted-foreground" />
           <span className="text-base font-medium select-text">
-            WhatsApp · {formatPhoneNumber(settings.whatsappNumber)}
+            {copy.contact.whatsapp(formatPhoneNumber(settings.whatsappNumber))}
           </span>
         </div>
         <div className="flex items-center gap-3">
@@ -103,9 +98,9 @@ export default async function ContactPage() {
       </div>
 
       <div className="mt-6 rounded border border-border bg-card p-6">
-        <h2 className="text-lg font-bold">¿Ya hiciste un pedido?</h2>
+        <h2 className="text-lg font-bold">{copy.contact.orderTitle}</h2>
         <p className="mt-1 text-base leading-relaxed text-muted-foreground">
-          Mencioná tu número (por ejemplo PM-0042) y lo encontramos más rápido.
+          {copy.contact.orderBody}
         </p>
       </div>
 
@@ -113,7 +108,7 @@ export default async function ContactPage() {
         href="/como-comprar"
         className="mt-6 flex min-h-11 items-center justify-between gap-4 rounded border border-dashed border-input p-5 hover:bg-muted"
       >
-        <span className="text-base font-bold">¿Cómo funciona la compra?</span>
+        <span className="text-base font-bold">{copy.contact.howItWorks}</span>
         <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
       </Link>
 
@@ -122,7 +117,7 @@ export default async function ContactPage() {
           href={CATALOG_HREF}
           className="relative underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:text-foreground"
         >
-          Ver el catálogo
+          {copy.common.seeCatalog}
         </Link>
       </div>
     </div>

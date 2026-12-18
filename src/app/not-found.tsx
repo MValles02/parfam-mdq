@@ -6,9 +6,10 @@ import { NotFoundContent } from "@/components/store/not-found-content";
 import { StoreToaster } from "@/components/store/store-toaster";
 import { getSiteSettings } from "@/lib/settings";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
+import * as copy from "@/lib/copy/es";
 
 export const metadata: Metadata = {
-  title: { absolute: "Página no encontrada" },
+  title: { absolute: copy.pages.notFound.title },
 };
 
 /**

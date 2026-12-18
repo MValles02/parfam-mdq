@@ -13,6 +13,7 @@ import { ADMIN_LOGIN_PATH } from "@/lib/auth.config";
 import { AdminBottomNav } from "./admin-bottom-nav";
 import { AdminSidebar } from "./admin-sidebar";
 import { UserMenu } from "./user-menu";
+import * as copy from "@/lib/copy/es";
 
 export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
   /**
@@ -37,7 +38,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
         <SidebarProvider>
           <AdminSidebar pendingCount={pendingCount}>
             <UserMenu
-              name={session.user.name ?? "Admin"}
+              name={session.user.name ?? copy.admin.defaultName}
               email={session.user.email ?? ""}
             />
           </AdminSidebar>

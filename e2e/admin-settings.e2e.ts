@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { waitForHydration } from "./hydration";
 
 const email = process.env.ADMIN_SEED_EMAIL;
 const password = process.env.ADMIN_SEED_PASSWORD;
@@ -18,7 +19,7 @@ test("admin edits the WhatsApp template and saves it", async ({ page }) => {
 
   await page.goto("/admin/configuracion");
   const template = page.getByLabel("Plantilla del mensaje");
-  await expect(template).toBeVisible();
+  await waitForHydration(template);
   const original = await template.inputValue();
   const edited = "Hola {{marca}}, soy {{nombre}} (E2E-SAVE) {{numero}}";
 

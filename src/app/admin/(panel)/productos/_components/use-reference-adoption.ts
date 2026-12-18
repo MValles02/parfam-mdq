@@ -18,9 +18,10 @@ import {
   getInitialAdoptedReference,
 } from "./product-form-values";
 import type { AdoptedReference } from "./reference-step";
+import * as copy from "@/lib/copy/es";
 
 const REFERENCE_PICTURE_FAILED_MESSAGE =
-  "No pudimos traer la foto de referencia; podés subirla a mano.";
+  copy.admin.products.reference.pictureFailed;
 
 /**
  * Adopting and unlinking a reference in `ProductForm`: prefilled values, the
@@ -188,9 +189,7 @@ export function useReferenceAdoption({
     setValue("fragranceRefId", null);
     for (const field of COMMUNITY_DERIVED_FIELDS) setValue(field, null);
 
-    toast.info(
-      "Desvinculamos la referencia y limpiamos los datos de la comunidad.",
-    );
+    toast.info(copy.admin.products.reference.unlinked);
   }
 
   return {

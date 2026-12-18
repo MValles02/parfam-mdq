@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { CATALOG_HREF } from "@/lib/store/links";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
+import * as copy from "@/lib/copy/es";
 
 // Same height, width and type size on both so neither action outweighs the
 // other; they stack on mobile and sit side by side from sm up.
@@ -21,7 +22,7 @@ export function PageCtaPair({
         href={CATALOG_HREF}
         className={`${BUTTON} bg-primary text-primary-foreground hover:bg-primary/80`}
       >
-        Ver el catálogo
+        {copy.common.seeCatalog}
       </Link>
       <a
         href={buildWhatsAppLink(whatsappNumber, message)}
@@ -30,7 +31,7 @@ export function PageCtaPair({
         className={`${BUTTON} bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90`}
       >
         <MessageCircle className="size-5" />
-        Consultar por WhatsApp
+        {copy.common.askOnWhatsApp}
       </a>
     </div>
   );

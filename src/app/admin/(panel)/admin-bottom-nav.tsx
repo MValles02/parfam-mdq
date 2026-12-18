@@ -6,6 +6,7 @@ import { Ellipsis } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { NAV } from "./admin-sidebar";
+import * as copy from "@/lib/copy/es";
 
 // Marcas and Configuración stay in the sidebar sheet that "Más" opens.
 const BOTTOM_ITEMS = NAV.slice(0, 3);
@@ -19,7 +20,7 @@ export function AdminBottomNav({ pendingCount }: { pendingCount: number }) {
 
   return (
     <nav
-      aria-label="Panel"
+      aria-label={copy.admin.panel}
       className="fixed inset-x-0 bottom-0 z-40 grid h-17 grid-cols-4 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {BOTTOM_ITEMS.map((item) => {
@@ -55,7 +56,7 @@ export function AdminBottomNav({ pendingCount }: { pendingCount: number }) {
         className={cn(itemClass, "text-muted-foreground")}
       >
         <Ellipsis className="size-5" />
-        Más
+        {copy.admin.nav.more}
       </button>
     </nav>
   );

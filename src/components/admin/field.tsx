@@ -1,3 +1,5 @@
+import * as copy from "@/lib/copy/es";
+
 /**
  * Label, control, and error with the approved compact uppercase label style.
  */
@@ -27,8 +29,8 @@ export function Field({
           {label}
         </label>
         {isAutofilled ? (
-          <span className="rounded-sm bg-secondary px-1.5 py-0.5 text-[10px] font-bold tracking-[0.1em] text-muted-foreground">
-            AUTO
+          <span className="rounded-sm bg-secondary px-1.5 py-0.5 text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase">
+            {copy.admin.auto}
           </span>
         ) : null}
       </div>

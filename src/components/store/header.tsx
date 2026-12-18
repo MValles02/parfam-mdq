@@ -22,7 +22,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { cartLabel, useCartQuantity } from "@/lib/cart";
+import { useCartQuantity } from "@/lib/cart";
+import * as copy from "@/lib/copy/es";
 import {
   GENDER_SHORTCUTS,
   KIND_SHORTCUTS,
@@ -129,8 +130,8 @@ export function Header({
   const scrolledDown = useHideOnScrollDown();
   const hidden = scrolledDown && !hasFocus && !isCartOpen;
   const quantity = useCartQuantity();
-  const cartAccessibleLabel = cartLabel(quantity);
-  const openCartLabel = `Abrir el carrito, ${cartAccessibleLabel}`;
+  const cartAccessibleLabel = copy.cart.status(quantity);
+  const openCartLabel = copy.nav.openCart(cartAccessibleLabel);
 
   const getLinkClassName = (href: string) =>
     cn(
@@ -159,8 +160,7 @@ export function Header({
         </span>
         {/* Desktop */}
         <p className="hidden bg-foreground px-16 py-2 text-center text-xs text-background lg:block">
-          Originales · Entrega en Mar del Plata o retiro · Pedís por WhatsApp,
-          sin pagar online
+          {copy.nav.promise}
         </p>
         <div className="mx-auto hidden max-w-page items-center justify-between gap-9 px-16 py-6 lg:flex">
           <Link
@@ -178,7 +178,7 @@ export function Header({
           </div>
           <div className="flex items-center gap-9">
             <nav
-              aria-label="Navegación principal"
+              aria-label={copy.nav.main}
               className="flex items-center gap-9 text-sm font-medium"
             >
               {NAVIGATION_LINKS.map((item) => (
@@ -211,7 +211,7 @@ export function Header({
               <SheetTrigger asChild>
                 <button
                   type="button"
-                  aria-label="Abrir menú"
+                  aria-label={copy.nav.openMenu}
                   className={MOBILE_ICON_BUTTON_CLASS}
                 >
                   <Menu className="size-[19px]" strokeWidth={1.6} />
@@ -225,9 +225,7 @@ export function Header({
                 <SheetHeader className="flex-row items-center justify-between py-2 pr-1 pl-5">
                   {/* Hidden because Radix requires an accessible title even
                       when the panel design has no visible heading. */}
-                  <SheetTitle className="sr-only">
-                    Menú de navegación
-                  </SheetTitle>
+                  <SheetTitle className="sr-only">{copy.nav.menu}</SheetTitle>
                   <Logo size="header" />
                   <SheetClose asChild>
                     <Button
@@ -236,28 +234,25 @@ export function Header({
                       className={cn("size-11", FOCUS_VISIBLE)}
                     >
                       <XIcon />
-                      <span className="sr-only">Cerrar</span>
+                      <span className="sr-only">{copy.common.close}</span>
                     </Button>
                   </SheetClose>
                 </SheetHeader>
-                <nav
-                  aria-label="Navegación principal"
-                  className="flex flex-col px-5"
-                >
-                  <MenuHeading>Fragancias</MenuHeading>
+                <nav aria-label={copy.nav.main} className="flex flex-col px-5">
+                  <MenuHeading>{copy.nav.fragrances}</MenuHeading>
                   {GENDER_SHORTCUTS.map((item) => (
                     <MenuLink key={item.label} href={item.href}>
                       {item.label}
                     </MenuLink>
                   ))}
-                  <MenuLink href={CATALOG_HREF}>Ver todas →</MenuLink>
-                  <MenuHeading>Cómo lo llevás</MenuHeading>
+                  <MenuLink href={CATALOG_HREF}>{copy.nav.seeAll}</MenuLink>
+                  <MenuHeading>{copy.nav.howYouTakeIt}</MenuHeading>
                   {KIND_SHORTCUTS.map((item) => (
                     <MenuLink key={item.label} href={item.href}>
                       {item.label}
                     </MenuLink>
                   ))}
-                  <MenuHeading>Antes de elegir</MenuHeading>
+                  <MenuHeading>{copy.nav.beforeChoosing}</MenuHeading>
                   {MOBILE_NAVIGATION_LINKS.map((item) => (
                     <MenuLink
                       key={item.href}
@@ -279,10 +274,10 @@ export function Header({
                         FOCUS_VISIBLE,
                       )}
                     >
-                      Escribinos por WhatsApp
+                      {copy.common.writeOnWhatsApp}
                     </a>
                     <p className="text-center text-xs text-muted-foreground">
-                      @{instagramHandle} · Mar del Plata
+                      {copy.nav.instagramCity(instagramHandle)}
                     </p>
                   </div>
                 ) : null}

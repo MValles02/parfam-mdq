@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { ProductFormInput } from "@/lib/validations/product";
 import { Step } from "./step";
+import * as copy from "@/lib/copy/es";
+import { getProductPath } from "@/lib/store/links";
 
 /** Step 5 of the product form: public slug, source link, and SEO overrides. */
 export function SeoStep({
@@ -18,15 +20,15 @@ export function SeoStep({
   return (
     <Step
       number={5}
-      title="SEO y enlace"
-      description="Si los dejás vacíos, la tienda usa el nombre y la descripción del producto."
+      title={copy.admin.products.seo.title}
+      description={copy.admin.products.seo.description}
     >
       <div className="grid gap-4 md:grid-cols-2">
         <Field
-          label="Dirección del producto"
+          label={copy.admin.products.seo.slug}
           htmlFor="slug"
           error={errors.slug?.message}
-          hint="Se arma sola con la marca y el nombre si la dejás vacía."
+          hint={copy.admin.products.seo.slugHint}
         >
           <Controller
             control={control}
@@ -34,13 +36,13 @@ export function SeoStep({
             render={({ field }) => (
               <div className="flex items-center rounded-md border bg-background pl-3 text-sm">
                 <span className="shrink-0 text-muted-foreground">
-                  /producto/
+                  {getProductPath("")}
                 </span>
                 <Input
                   {...field}
                   id="slug"
                   value={field.value ?? ""}
-                  placeholder="dior-sauvage-elixir"
+                  placeholder={copy.admin.products.seo.slugPlaceholder}
                   className="border-0 bg-transparent shadow-none focus-visible:ring-0"
                 />
               </div>
@@ -49,10 +51,10 @@ export function SeoStep({
         </Field>
 
         <Field
-          label="Link de Fragrantica"
+          label={copy.admin.products.seo.sourceUrl}
           htmlFor="sourceUrl"
           error={errors.sourceUrl?.message}
-          hint="Referencia interna, por si hay que volver a mirar la ficha original."
+          hint={copy.admin.products.seo.sourceUrlHint}
         >
           <Controller
             control={control}
@@ -62,7 +64,7 @@ export function SeoStep({
                 {...field}
                 id="sourceUrl"
                 value={field.value ?? ""}
-                placeholder="https://www.fragrantica.com/perfume/…"
+                placeholder={copy.admin.products.seo.sourceUrlPlaceholder}
                 className="bg-background"
               />
             )}
@@ -70,7 +72,7 @@ export function SeoStep({
         </Field>
 
         <Field
-          label="Título SEO"
+          label={copy.admin.products.seo.seoTitle}
           htmlFor="seoTitle"
           error={errors.seoTitle?.message}
         >
@@ -89,7 +91,7 @@ export function SeoStep({
         </Field>
 
         <Field
-          label="Descripción SEO"
+          label={copy.admin.products.seo.seoDescription}
           htmlFor="seoDescription"
           error={errors.seoDescription?.message}
         >

@@ -12,6 +12,7 @@ import {
   type CatalogFilters,
 } from "@/lib/store/filters";
 import { listCatalogCached } from "./grid";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Builds a page URL from current filters. The shared serializer keeps Spanish
@@ -58,7 +59,7 @@ export async function CatalogPagination({
       <PaginationContent>
         <PaginationItem>
           <PaginationPrevious
-            text="Anterior"
+            text={copy.catalog.pagination.previous}
             href={href(Math.max(1, currentPage - 1))}
             aria-disabled={isFirstPage}
             tabIndex={isFirstPage ? -1 : undefined}
@@ -84,7 +85,7 @@ export async function CatalogPagination({
 
         <PaginationItem>
           <PaginationNext
-            text="Siguiente"
+            text={copy.catalog.pagination.next}
             href={href(Math.min(totalPages, currentPage + 1))}
             aria-disabled={isLastPage}
             tabIndex={isLastPage ? -1 : undefined}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, X } from "lucide-react";
+import { X } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -16,6 +16,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { parsePercentageInput } from "./percentage";
+import * as copy from "@/lib/copy/es";
+import { AddButton } from "./add-button";
 
 export type Accord = {
   id: string;
@@ -89,7 +91,9 @@ export function AccordSelector({
               min={0}
               max={100}
               value={entry.strength}
-              aria-label={`Intensidad del acorde ${accord.nameEs}`}
+              aria-label={copy.admin.products.fragrance.accordIntensity(
+                accord.nameEs,
+              )}
               onChange={(e) =>
                 setStrength(accord.id, clampStrength(e.target.value))
               }
@@ -98,7 +102,9 @@ export function AccordSelector({
             <button
               type="button"
               onClick={() => removeAccord(accord.id)}
-              aria-label={`Quitar el acorde ${accord.nameEs}`}
+              aria-label={copy.admin.products.fragrance.removeAccord(
+                accord.nameEs,
+              )}
               className="text-muted-foreground hover:text-destructive"
             >
               <X className="size-3" />
@@ -109,19 +115,17 @@ export function AccordSelector({
 
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
-          <button
-            type="button"
-            className="flex items-center gap-1 rounded-sm border border-dashed px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:border-solid hover:text-foreground disabled:opacity-50"
-          >
-            <Plus className="size-3" />
-            Agregar
-          </button>
+          <AddButton />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-64 p-0">
           <Command>
-            <CommandInput placeholder="Buscar acorde…" />
+            <CommandInput
+              placeholder={copy.admin.products.fragrance.accordSearch}
+            />
             <CommandList>
-              <CommandEmpty>No hay ningún acorde con ese nombre.</CommandEmpty>
+              <CommandEmpty>
+                {copy.admin.products.fragrance.accordEmpty}
+              </CommandEmpty>
               <CommandGroup>
                 {availableAccords.map((accord) => (
                   // Include the English name so cmdk can find "woody" as well

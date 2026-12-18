@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { cn, FOCUS_VISIBLE } from "@/lib/utils";
 import { GENDER_LABELS, VARIANT_KIND_LABELS } from "@/lib/catalog";
+import * as copy from "@/lib/copy/es";
 import { PRICE_RANGE_LABELS } from "@/lib/store/filters";
 import type { FilterOptions } from "@/lib/store/queries";
 import { useCatalogFilters } from "./use-catalog-filters";
@@ -39,7 +40,11 @@ export function ActiveFilterChips({
     setFilters,
   ] = useCatalogFilters();
   const chips: { key: FilterKey; label: string }[] = [];
-  if (search.trim()) chips.push({ key: "search", label: `“${search.trim()}”` });
+  if (search.trim())
+    chips.push({
+      key: "search",
+      label: copy.catalog.filters.searchChip(search.trim()),
+    });
   if (gender) chips.push({ key: "gender", label: GENDER_LABELS[gender] });
   if (variantKind) {
     chips.push({ key: "variantKind", label: VARIANT_KIND_LABELS[variantKind] });
@@ -73,7 +78,7 @@ export function ActiveFilterChips({
         <li key={key} className="shrink-0">
           <button
             type="button"
-            aria-label={`Quitar filtro ${label}`}
+            aria-label={copy.catalog.filters.removeChip(label)}
             onClick={() => setFilters({ [key]: null, page: 1 })}
             className={cn(
               "flex min-h-11 items-center gap-1.5 rounded border border-input bg-card px-3 text-[13px] font-medium hover:bg-muted",

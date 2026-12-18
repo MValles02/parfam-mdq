@@ -1,26 +1,26 @@
-/**
- * Spanish (es-AR) relative time for admin timestamps. No date library is
- * installed; minutes, hours, days, weeks, and months cover the admin product
- * and order tables.
- */
+import * as copy from "@/lib/copy/es";
+import { SITE_LOCALE } from "@/lib/site";
+
+const relative = new Intl.RelativeTimeFormat(SITE_LOCALE, {
+  numeric: "always",
+});
+
+/** Seconds per unit, largest first; months count as 30 days. */
+const UNITS = [
+  ["month", 2_592_000],
+  ["week", 604_800],
+  ["day", 86_400],
+  ["hour", 3_600],
+  ["minute", 60],
+] as const;
+
+/** Relative time for admin timestamps ("hace 3 días"); weeks stop at 4. */
 export function formatRelativeDate(date: Date): string {
   const seconds = Math.max(0, (Date.now() - date.getTime()) / 1000);
-
-  if (seconds < 60) return "recién";
-
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60)
-    return `hace ${minutes} ${minutes === 1 ? "minuto" : "minutos"}`;
-
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `hace ${hours} ${hours === 1 ? "hora" : "horas"}`;
-
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `hace ${days} ${days === 1 ? "día" : "días"}`;
-
-  const weeks = Math.floor(days / 7);
-  if (weeks < 5) return `hace ${weeks} ${weeks === 1 ? "semana" : "semanas"}`;
-
-  const months = Math.floor(days / 30);
-  return `hace ${months} ${months === 1 ? "mes" : "meses"}`;
+  if (seconds < 60) return copy.admin.justNow;
+  const [unit, size] =
+    seconds >= 35 * 86_400
+      ? UNITS[0]
+      : UNITS.slice(1).find(([, s]) => seconds >= s)!;
+  return relative.format(-Math.floor(seconds / size), unit);
 }

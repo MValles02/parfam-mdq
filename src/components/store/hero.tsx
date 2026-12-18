@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/store/logo";
+import * as copy from "@/lib/copy/es";
 import { siteDefaults } from "@/lib/site";
 import { CATALOG_HREF } from "@/lib/store/links";
 import { FOCUS_VISIBLE, cn } from "@/lib/utils";
@@ -25,7 +26,7 @@ export function Hero() {
     <div className="relative mx-4 mt-4 flex min-h-[40svh] flex-col justify-center overflow-hidden rounded px-5 py-10 lg:mx-0 lg:mt-0 lg:h-[68svh] lg:rounded-none lg:px-0">
       <Image
         src={heroPhoto}
-        alt="Seis frascos de perfume sobre mármol"
+        alt={copy.home.heroAlt}
         fill
         sizes="100vw"
         placeholder="blur"
@@ -45,15 +46,14 @@ export function Hero() {
 
       <div className="relative z-10 mx-auto flex w-full max-w-page flex-col items-start gap-3 text-background lg:px-16">
         <p className="text-xs font-medium tracking-[0.16em] uppercase">
-          Originales · Mar del Plata
+          {copy.home.eyebrow}
         </p>
         <Logo size="hero" as="h1" className="text-background" />
         <p className="max-w-[90vw] text-[17px] font-light italic lg:text-[21px]">
           {siteDefaults.tagline}.
         </p>
         <p className="max-w-[32ch] text-sm lg:max-w-[52ch] lg:text-base">
-          Probalo en decant o llevá el frasco entero. Lo coordinamos por
-          WhatsApp.
+          {copy.home.pitch}
         </p>
         <div className="mt-3 flex flex-col items-start gap-3 lg:flex-row">
           <Link
@@ -63,7 +63,7 @@ export function Hero() {
               FOCUS_VISIBLE,
             )}
           >
-            Ver fragancias
+            {copy.common.seeFragrances}
           </Link>
           <Link
             href="/presentaciones"
@@ -72,7 +72,7 @@ export function Hero() {
               FOCUS_VISIBLE,
             )}
           >
-            ¿Frasco o decant?
+            {copy.home.bottleOrDecant}
           </Link>
         </div>
       </div>

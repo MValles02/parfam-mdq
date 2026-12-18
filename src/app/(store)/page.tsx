@@ -7,10 +7,11 @@ import { CatalogSection } from "@/components/store/catalog/catalog-section";
 import { getFilterOptions } from "@/lib/store/queries";
 import { isCatalogView, loadCatalogFilters } from "@/lib/store/filters";
 import { buildPageMetadata } from "@/lib/seo";
+import * as copy from "@/lib/copy/es";
 import { siteDefaults } from "@/lib/site";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: `${siteDefaults.name} — Perfumería`,
+  title: copy.pages.home.title,
   description: siteDefaults.description,
   path: "/",
 });
@@ -25,7 +26,7 @@ export default async function Page(props: PageProps<"/">) {
   if (isCatalogView(filters)) {
     return (
       <CatalogSection
-        title="Fragancias"
+        title={copy.catalog.homeTitle}
         headingLevel="h1"
         filters={filters}
         filterOptions={filterOptions}
@@ -41,7 +42,7 @@ export default async function Page(props: PageProps<"/">) {
       <HowItWorks />
       {/* The hero logo is the page h1, so the catalog heading starts below it. */}
       <CatalogSection
-        title="Catálogo"
+        title={copy.catalog.title}
         headingLevel="h2"
         filters={filters}
         filterOptions={filterOptions}

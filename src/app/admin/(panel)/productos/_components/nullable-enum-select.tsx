@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Select over an enum that also offers "Sin especificar". Radix Select cannot
@@ -32,10 +33,10 @@ export function NullableEnumSelect<T extends string>({
       onValueChange={(v) => onChange(v === noneValue ? null : (v as T))}
     >
       <SelectTrigger className="w-full bg-background">
-        <SelectValue placeholder="Elegir" />
+        <SelectValue placeholder={copy.admin.choose} />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={noneValue}>Sin especificar</SelectItem>
+        <SelectItem value={noneValue}>{copy.admin.unspecified}</SelectItem>
         {options.map((option) => (
           <SelectItem key={option} value={option}>
             {labels[option]}

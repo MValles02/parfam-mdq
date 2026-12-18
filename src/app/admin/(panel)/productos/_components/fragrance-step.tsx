@@ -28,6 +28,7 @@ import { ProfileFields } from "./profile-fields";
 import { PyramidEditor, type SelectedNote } from "./pyramid-editor";
 import type { AdoptedReference } from "./reference-step";
 import { Step } from "./step";
+import * as copy from "@/lib/copy/es";
 
 /** `NullableEnumSelect` values standing for "Sin especificar". */
 const NO_CONCENTRATION = "__ninguna";
@@ -65,16 +66,16 @@ export function FragranceStep({
   return (
     <Step
       number={2}
-      title="Ficha de la fragancia"
+      title={copy.admin.products.fragrance.title}
       description={
         adoptedReference
-          ? `Precargada desde «${adoptedReference.name}». Revisá y corregí lo que haga falta.`
-          : "Cargala a mano: ningún campo viene precargado."
+          ? copy.admin.products.fragrance.prefilledFrom(adoptedReference.name)
+          : copy.admin.products.fragrance.blank
       }
     >
       <div className="grid gap-4 md:grid-cols-3">
         <Field
-          label="Nombre"
+          label={copy.admin.products.fragrance.name}
           htmlFor="name"
           isAutofilled={isAutofilled}
           error={errors.name?.message}
@@ -88,7 +89,7 @@ export function FragranceStep({
                 id="name"
                 value={field.value ?? ""}
                 className="bg-background"
-                placeholder="Sauvage Elixir"
+                placeholder={copy.admin.products.fragrance.namePlaceholder}
               />
             )}
           />
@@ -102,7 +103,7 @@ export function FragranceStep({
         />
 
         <Field
-          label="Año"
+          label={copy.admin.products.fragrance.year}
           htmlFor="year"
           isAutofilled={isAutofilled}
           error={errors.year?.message}
@@ -127,9 +128,9 @@ export function FragranceStep({
         </Field>
 
         <Field
-          label="Concentración"
+          label={copy.admin.products.fragrance.concentration}
           error={errors.concentration?.message}
-          hint="El dataset no la trae: va a mano."
+          hint={copy.admin.products.fragrance.concentrationHint}
         >
           <Controller
             control={control}
@@ -147,7 +148,7 @@ export function FragranceStep({
         </Field>
 
         <Field
-          label="Género"
+          label={copy.admin.products.fragrance.gender}
           isAutofilled={isAutofilled}
           error={errors.gender?.message}
         >
@@ -176,10 +177,10 @@ export function FragranceStep({
 
       <div id="descripcion" className="mt-4 scroll-mt-24">
         <Field
-          label="Descripción para el cliente"
+          label={copy.admin.products.fragrance.description}
           htmlFor="description"
           error={errors.description?.message}
-          hint="Escribila vos: el texto del catálogo de referencia está en inglés y no se publica."
+          hint={copy.admin.products.fragrance.descriptionHint}
         >
           <Controller
             control={control}
@@ -192,7 +193,9 @@ export function FragranceStep({
                 value={field.value ?? ""}
                 onChange={(e) => field.onChange(e.target.value)}
                 className="min-h-24 bg-background text-sm leading-relaxed"
-                placeholder="Cómo huele, cuánto dura, cuándo usarlo…"
+                placeholder={
+                  copy.admin.products.fragrance.descriptionPlaceholder
+                }
               />
             )}
           />
@@ -200,7 +203,7 @@ export function FragranceStep({
         {referenceText ? (
           <details className="mt-2 rounded-md border bg-background px-3 py-2">
             <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
-              Ver el texto en inglés de la referencia (interno, no se publica)
+              {copy.admin.products.fragrance.referenceText}
             </summary>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               {referenceText}
@@ -239,7 +242,10 @@ export function FragranceStep({
       </div>
 
       <div className="mt-5">
-        <Field label="Acordes" isAutofilled={isAutofilled}>
+        <Field
+          label={copy.admin.products.fragrance.accords}
+          isAutofilled={isAutofilled}
+        >
           <Controller
             control={control}
             name="accords"

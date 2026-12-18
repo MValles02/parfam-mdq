@@ -10,6 +10,7 @@ import {
   buildWhatsAppLink,
   formatPhoneNumber,
 } from "@/lib/whatsapp";
+import * as copy from "@/lib/copy/es";
 import { siteDefaults } from "@/lib/site";
 import { cn, FOCUS_VISIBLE } from "@/lib/utils";
 
@@ -26,8 +27,6 @@ const MOBILE_LINK_CLASS = cn(
   "relative rounded-sm before:absolute before:inset-x-0 before:-inset-y-3 hover:text-foreground lg:before:content-none",
   FOCUS_VISIBLE,
 );
-
-const TAGLINE = "Perfumes originales en Mar del Plata.";
 
 /** Store footer with desktop and mobile layouts. */
 export async function Footer() {
@@ -50,12 +49,14 @@ export async function Footer() {
             >
               <Logo size="footer" />
             </Link>
-            <p className="text-[13px] text-muted-foreground">{TAGLINE}</p>
+            <p className="text-[13px] text-muted-foreground">
+              {copy.footer.tagline}
+            </p>
           </div>
 
           <div className="flex gap-[72px] text-[13px]">
             <div className="flex flex-col">
-              <span className={COLUMN_TITLE_CLASS}>Tienda</span>
+              <span className={COLUMN_TITLE_CLASS}>{copy.footer.store}</span>
               {STORE_INFO_LINKS.map((item) => (
                 <Link
                   key={item.href}
@@ -67,7 +68,7 @@ export async function Footer() {
               ))}
             </div>
             <div className="flex flex-col">
-              <span className={COLUMN_TITLE_CLASS}>Contacto</span>
+              <span className={COLUMN_TITLE_CLASS}>{copy.footer.contact}</span>
               <a
                 href={whatsappHref}
                 target="_blank"
@@ -100,7 +101,7 @@ export async function Footer() {
             </span>
           </Link>
           <p className="text-[13px] leading-relaxed text-muted-foreground">
-            {TAGLINE}
+            {copy.footer.tagline}
             <br />
             <a
               href={whatsappHref}
@@ -123,7 +124,7 @@ export async function Footer() {
         </div>
 
         <div className="border-t border-border px-5 py-4 text-xs text-muted-foreground lg:px-16">
-          © {currentYear} {siteDefaults.legalName}
+          {copy.footer.copyright(currentYear)}
         </div>
       </div>
     </footer>

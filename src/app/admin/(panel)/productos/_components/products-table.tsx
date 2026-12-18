@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import type { ProductRow } from "@/lib/admin/products";
 import { StatusChip, VisibleSwitch, ActionMenu } from "./action-row";
 import { getAdminProductPath } from "../paths";
+import * as copy from "@/lib/copy/es";
 
 function Thumbnail({ image, alt }: { image: string | null; alt: string }) {
   if (image) {
@@ -62,6 +63,8 @@ function Thumbnail({ image, alt }: { image: string | null; alt: string }) {
   );
 }
 
+const text = copy.admin.products;
+
 /** "Decant 5 · 10 ml · Frasco entero", active presentations only. */
 function formatPresentations(variants: ProductRow["variants"]) {
   const active = variants.filter((variant) => variant.isActive);
@@ -73,14 +76,14 @@ function formatPresentations(variants: ProductRow["variants"]) {
     .map((variant) => variant.sizeMl);
   const parts: string[] = [];
   if (decantSizes.length > 0) {
-    parts.push(`Decant ${decantSizes.join(" · ")} ml`);
+    parts.push(text.decantSizes(decantSizes.join(" · ")));
   }
   for (const variant of active) {
     if (variant.kind === VariantKind.DECANT && variant.sizeMl !== null)
       continue;
     parts.push(getVariantLabel(variant.kind, variant.sizeMl));
   }
-  return parts.length > 0 ? parts.join(" · ") : "Sin presentaciones activas";
+  return parts.length > 0 ? parts.join(" · ") : text.noActiveVariants;
 }
 
 /**
@@ -89,9 +92,9 @@ function formatPresentations(variants: ProductRow["variants"]) {
  */
 function SheetCompleteness({ row }: { row: ProductRow }) {
   const checks = [
-    { done: row.activeVariantCount > 0, missing: "presentación" },
-    { done: row.hasDescription, missing: "descripción" },
-    { done: row.hasPrimaryImage, missing: "foto" },
+    { done: row.activeVariantCount > 0, missing: text.sheetParts.variant },
+    { done: row.hasDescription, missing: text.sheetParts.description },
+    { done: row.hasPrimaryImage, missing: text.sheetParts.photo },
   ];
   const missing = checks.filter((check) => !check.done);
 
@@ -99,7 +102,7 @@ function SheetCompleteness({ row }: { row: ProductRow }) {
     <div className="flex min-w-28 flex-col gap-1.5">
       <div
         role="img"
-        aria-label={`Ficha: ${checks.length - missing.length} de ${checks.length}`}
+        aria-label={text.sheet(checks.length - missing.length, checks.length)}
         className="flex gap-0.5"
       >
         {checks.map((check) => (
@@ -121,8 +124,8 @@ function SheetCompleteness({ row }: { row: ProductRow }) {
         )}
       >
         {missing.length > 0
-          ? `Falta ${missing.map((check) => check.missing).join(", ")}`
-          : "Completa"}
+          ? text.missing(missing.map((check) => check.missing).join(", "))
+          : text.complete}
       </span>
     </div>
   );
@@ -134,11 +137,9 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/60 hover:bg-muted/60">
-            <ColumnHeader>Producto</ColumnHeader>
-            <ColumnHeader>Presentaciones</ColumnHeader>
-            <ColumnHeader>Ficha</ColumnHeader>
-            <ColumnHeader>Estado</ColumnHeader>
-            <ColumnHeader>Visible</ColumnHeader>
+            {text.columns.map((column) => (
+              <ColumnHeader key={column}>{column}</ColumnHeader>
+            ))}
             <TableHead className="w-24"></TableHead>
           </TableRow>
         </TableHeader>
@@ -193,8 +194,7 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
         </TableBody>
       </Table>
       <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
-        Para publicar un producto hace falta al menos una presentación activa y
-        la descripción. La foto es recomendada, no obligatoria.
+        {text.publishRule}
       </p>
     </div>
   );

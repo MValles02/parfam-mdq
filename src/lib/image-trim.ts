@@ -61,8 +61,8 @@ interface TrimResult {
  * 375x500 JPEG on a white background) so the bottle fills more of the frame,
  * then adds back a small uniform white pad so it isn't flush against the
  * edge. Re-encodes as JPEG, keeping the white background: the store
- * composites product photos onto white with a CSS `multiply` blend (see
- * `docs/modules/image-storage.md`), so a white backdrop must survive the
+ * composites product photos onto its cream surface with a CSS `multiply`
+ * blend (see `src/components/store/product-image.tsx`), so a white backdrop must survive the
  * round-trip.
  *
  * This only ever crops and pads; it never resizes up, so the output can

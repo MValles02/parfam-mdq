@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { getProductPath } from "@/lib/store/links";
 import { fieldErrors } from "@/lib/validations/errors";
 import { brandSchema } from "@/lib/validations/brand";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Every action in this file starts with `requireAdmin()`. A Server Action is
@@ -39,7 +40,7 @@ export async function updateBrand(
 
   const parsed = brandSchema.safeParse(input);
   if (!parsed.success) {
-    return actionFailure("Revisá los datos.", fieldErrors(parsed.error));
+    return actionFailure(copy.admin.checkData, fieldErrors(parsed.error));
   }
 
   const brand = await prisma.brand.update({

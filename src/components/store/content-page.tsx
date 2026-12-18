@@ -1,10 +1,11 @@
 import Link from "next/link";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Layout pieces shared by the single-column store pages: the content pages
  * (`/como-comprar`, `/contacto`, `/presentaciones`) and the error and
- * not-found pages. This module imports only `next/link`, so the client-side
- * error boundary can use it too.
+ * not-found pages. This module imports only `next/link` and the copy
+ * catalogue, so the client-side error boundary can use it too.
  */
 
 /** Narrow reading column. */
@@ -22,7 +23,7 @@ export const CONTENT_PAGE_LEAD_CLASS =
 export const BREADCRUMB_LINK_CLASS =
   "relative before:absolute before:inset-x-0 before:-inset-y-4 hover:text-foreground lg:before:content-none";
 
-export const HOME_BREADCRUMB = { name: "Inicio", path: "/" };
+export const HOME_BREADCRUMB = { name: copy.common.home, path: "/" };
 
 /** Breadcrumb trail for a page one level below home, for structured data. */
 export function getContentPageBreadcrumbs(title: string, path: string) {
@@ -33,7 +34,7 @@ export function getContentPageBreadcrumbs(title: string, path: string) {
 export function ContentPageBreadcrumb({ title }: { title: string }) {
   return (
     <nav
-      aria-label="Miga de pan"
+      aria-label={copy.common.breadcrumb}
       className="mb-8 text-sm text-muted-foreground"
     >
       <Link href={HOME_BREADCRUMB.path} className={BREADCRUMB_LINK_CLASS}>

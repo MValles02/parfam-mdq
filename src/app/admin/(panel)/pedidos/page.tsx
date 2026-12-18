@@ -16,8 +16,11 @@ import {
 import { cn } from "@/lib/utils";
 import { OrderDetail } from "./_components/order-detail";
 import { OrdersList } from "./_components/orders-list";
+import * as copy from "@/lib/copy/es";
 
-export const metadata: Metadata = { title: "Pedidos" };
+const text = copy.admin.orders;
+
+export const metadata: Metadata = { title: text.title };
 
 const ORDER_STATUS_QUERY_VALUES = {
   todos: "all",
@@ -26,6 +29,16 @@ const ORDER_STATUS_QUERY_VALUES = {
   entregados: OrderStatus.DELIVERED,
   cancelados: OrderStatus.CANCELLED,
 } as const satisfies Record<string, OrderStatusFilter>;
+
+const STATUS_TABS = Object.entries(ORDER_STATUS_QUERY_VALUES).map(
+  ([id, status]) => ({
+    id,
+    label:
+      status === "all"
+        ? copy.admin.all
+        : copy.admin.plural(copy.labels.orderStatus[status]),
+  }),
+);
 
 export default async function Page(props: PageProps<"/admin/pedidos">) {
   const { q, estado, pedido } = await loadOrderListParams(props.searchParams);
@@ -43,32 +56,23 @@ export default async function Page(props: PageProps<"/admin/pedidos">) {
   return (
     <>
       <PageHeader
-        title="Pedidos"
-        description={`${pending} pendientes · ${confirmed} confirmados · ${delivered} entregados`}
-        action={<AdminSearch placeholder="Número o nombre" />}
+        title={text.title}
+        description={text.summary(pending, confirmed, delivered)}
+        action={<AdminSearch placeholder={text.search} />}
       />
 
       <div className="lg:grid lg:grid-cols-[minmax(380px,460px)_1fr]">
         <section
-          aria-label="Lista de pedidos"
+          aria-label={text.list}
           className={cn(
             "flex flex-col gap-4 p-4 lg:max-h-[calc(100svh-9rem)] lg:overflow-y-auto lg:border-r lg:p-6",
             hasSelection && "hidden lg:flex",
           )}
         >
           <div className="flex flex-wrap items-center gap-2">
-            <FilterTabs
-              options={[
-                { id: "todos", label: "Todos" },
-                { id: "pendientes", label: "Pendientes" },
-                { id: "confirmados", label: "Confirmados" },
-                { id: "entregados", label: "Entregados" },
-                { id: "cancelados", label: "Cancelados" },
-              ]}
-              defaultValue="todos"
-            />
+            <FilterTabs options={STATUS_TABS} defaultValue="todos" />
             <span className="ml-auto text-sm text-muted-foreground">
-              {rows.length} de {total}
+              {copy.admin.shownOf(rows.length, total)}
             </span>
           </div>
 
@@ -76,8 +80,8 @@ export default async function Page(props: PageProps<"/admin/pedidos">) {
             <div className="flex flex-col items-center gap-3 rounded border border-dashed p-10 text-center">
               <p className="text-sm text-muted-foreground">
                 {hasActiveFilters
-                  ? "No hay pedidos que coincidan con la búsqueda."
-                  : "Todavía no entró ningún pedido."}
+                  ? copy.admin.noMatches(text.things)
+                  : text.none}
               </p>
             </div>
           ) : (
@@ -90,7 +94,7 @@ export default async function Page(props: PageProps<"/admin/pedidos">) {
         </section>
 
         <section
-          aria-label="Detalle del pedido"
+          aria-label={text.detail}
           className={cn(!hasSelection && "hidden lg:block")}
         >
           {hasSelection ? (
@@ -98,16 +102,14 @@ export default async function Page(props: PageProps<"/admin/pedidos">) {
               href={serializeOrderListParams("/admin/pedidos", { q, estado })}
               className="inline-block px-6 pt-4 text-sm text-muted-foreground hover:text-foreground lg:hidden"
             >
-              ← Volver a pedidos
+              {text.back}
             </Link>
           ) : null}
           {selected ? (
             <OrderDetail order={selected} />
           ) : (
             <p className="p-10 text-center text-sm text-muted-foreground">
-              {hasSelection
-                ? "Ese pedido ya no existe."
-                : "Elegí un pedido de la lista"}
+              {hasSelection ? text.notFound : text.pick}
             </p>
           )}
         </section>

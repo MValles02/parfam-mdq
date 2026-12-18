@@ -18,6 +18,7 @@ import { adoptReferenceAction, searchReferencesAction } from "../actions";
 import { getAdminProductPath } from "../paths";
 import { Step } from "./step";
 import { BottlePlaceholder } from "@/components/bottle-placeholder";
+import * as copy from "@/lib/copy/es";
 
 /** Matches `RESULT_LIMIT` in `src/lib/admin/references.ts`, which this Client
  * Component cannot import because that module loads Prisma. A full page of
@@ -42,10 +43,8 @@ type ReferenceHit = ReferenceSearchResult & {
   existingProducts: ExistingProduct[];
 };
 
-const MODES = [
-  ["reference", "Buscar en la referencia", "Precarga notas, acordes y perfil."],
-  ["blank", "Empezar de cero", "Cargás todos los datos a mano."],
-] as const;
+const text = copy.admin.products.reference;
+const MODES = Object.entries(text.modes);
 
 function ExistingProductAlert({ products }: { products: ExistingProduct[] }) {
   if (products.length === 0) return null;
@@ -55,12 +54,12 @@ function ExistingProductAlert({ products }: { products: ExistingProduct[] }) {
       className="flex flex-wrap items-center gap-2 rounded-md border border-warning-foreground/30 bg-warning p-3 text-sm text-warning-foreground"
     >
       <TriangleAlert className="size-4 shrink-0" />
-      <span>Ya lo tenés cargado como «{products[0]!.name}».</span>
+      <span>{text.existing(products[0]!.name)}</span>
       <Link
         href={getAdminProductPath(products[0]!.id)}
         className="font-semibold underline"
       >
-        Abrir el existente
+        {text.openExisting}
       </Link>
     </div>
   );
@@ -147,7 +146,7 @@ export function ReferenceStep({
   function confirmPreview() {
     if (!preview) return;
     onAdopt(preview.reference);
-    toast.success(`Precargamos la ficha desde «${preview.reference.name}».`);
+    toast.success(text.prefilled(preview.reference.name));
     setPreview(null);
     setQuery("");
     setResults([]);
@@ -166,13 +165,13 @@ export function ReferenceStep({
   return (
     <Step
       number={1}
-      title="Buscar en el catálogo de referencia"
-      description="Más de 140.000 fragancias. Al elegir una se precargan notas, acordes y perfil."
+      title={text.title}
+      description={text.description}
       actions={
         adoptedReference ? (
           <Button type="button" variant="ghost" size="sm" onClick={onUnlink}>
             <X className="size-3.5" />
-            Desvincular
+            {text.unlink}
           </Button>
         ) : null
       }
@@ -182,10 +181,7 @@ export function ReferenceStep({
           <BottlePlaceholder className="h-11 w-8 shrink-0" />
           <div className="flex flex-1 flex-col gap-0.5">
             <p className="text-sm font-semibold">{adoptedReference.name}</p>
-            <p className="text-xs text-muted-foreground">
-              Ficha precargada desde el catálogo de referencia. Revisá y corregí
-              lo que haga falta.
-            </p>
+            <p className="text-xs text-muted-foreground">{text.adopted}</p>
           </div>
           {adoptedReference.referenceUrl ? (
             <a
@@ -194,7 +190,7 @@ export function ReferenceStep({
               rel="noreferrer noopener"
               className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
             >
-              Ver en Fragrantica
+              {text.viewOnFragrantica}
               <ExternalLink className="size-3" />
             </a>
           ) : null}
@@ -207,9 +203,9 @@ export function ReferenceStep({
               value === "blank" ? startManual() : setMode("reference")
             }
             className="grid gap-3 sm:grid-cols-2"
-            aria-label="Cómo cargar el producto"
+            aria-label={text.modeLabel}
           >
-            {MODES.map(([value, title, hint]) => (
+            {MODES.map(([value, [title, hint]]) => (
               <Label
                 key={value}
                 htmlFor={`mode-${value}`}
@@ -241,17 +237,18 @@ export function ReferenceStep({
                 <input
                   value={query}
                   onChange={(e) => changeQuery(e.target.value)}
-                  placeholder="Escribí el nombre o la marca"
-                  aria-label="Buscar en el catálogo de referencia"
+                  placeholder={text.search}
+                  aria-label={text.title}
                   className="min-w-0 flex-1 bg-transparent py-4 text-[15px] font-medium outline-none placeholder:text-muted-foreground/70"
                 />
                 {isSearching || isAdopting ? (
                   <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
                 ) : results.length > 0 ? (
                   <span className="shrink-0 text-xs text-muted-foreground">
-                    {results.length === REFERENCE_RESULT_LIMIT
-                      ? `${REFERENCE_RESULT_LIMIT}+ coincidencias`
-                      : `${results.length} ${results.length === 1 ? "coincidencia" : "coincidencias"}`}
+                    {text.matches(
+                      results.length,
+                      results.length === REFERENCE_RESULT_LIMIT,
+                    )}
                   </span>
                 ) : null}
               </div>
@@ -277,12 +274,12 @@ export function ReferenceStep({
                         </span>
                         {result.existingProducts.length > 0 ? (
                           <span className="shrink-0 text-xs font-semibold text-warning-foreground">
-                            Ya lo tenés
+                            {text.alreadyHave}
                           </span>
                         ) : null}
                         {!result.hasNotes ? (
                           <span className="shrink-0 text-xs font-semibold text-muted-foreground">
-                            Sin notas
+                            {text.noNotes}
                           </span>
                         ) : null}
                       </button>
@@ -295,11 +292,10 @@ export function ReferenceStep({
                 <div className="flex flex-wrap items-center justify-between gap-4 rounded-b-md border border-t-0 bg-background p-5">
                   <div className="flex flex-col gap-1">
                     <p className="text-sm font-semibold">
-                      No encontramos «{searchedQuery}» en el catálogo
+                      {text.notFound(searchedQuery)}
                     </p>
                     <p className="text-[13px] text-muted-foreground">
-                      Buscala en Fragrantica para ver sus notas y cargala a mano
-                      acá abajo.
+                      {text.notFoundBody}
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2.5">
@@ -310,12 +306,12 @@ export function ReferenceStep({
                         target="_blank"
                         rel="noreferrer noopener"
                       >
-                        Buscar en Fragrantica
+                        {text.searchFragrantica}
                         <ExternalLink className="size-3.5" />
                       </a>
                     </Button>
                     <Button type="button" onClick={startManual}>
-                      Cargar a mano
+                      {text.manual}
                     </Button>
                   </div>
                 </div>
@@ -323,13 +319,13 @@ export function ReferenceStep({
 
               {!isManual && results.length === 0 && !hasNoResults ? (
                 <p className="mt-3 text-[13px] text-muted-foreground">
-                  ¿No está en el catálogo?{" "}
+                  {text.notInCatalog}{" "}
                   <button
                     type="button"
                     onClick={startManual}
                     className="font-semibold underline underline-offset-2 hover:text-foreground"
                   >
-                    Cargalo a mano
+                    {text.manualLink}
                   </button>
                   .
                 </p>
@@ -370,22 +366,23 @@ export function ReferenceStep({
                   ) : null}
                   {preview.reference.notes.length > 0 ? (
                     <p className="text-xs text-muted-foreground">
-                      Notas:{" "}
-                      {preview.reference.notes
-                        .map((note) => note.name)
-                        .join(", ")}
+                      {text.notes(
+                        preview.reference.notes
+                          .map((note) => note.name)
+                          .join(", "),
+                      )}
                     </p>
                   ) : null}
                   <div className="flex gap-2">
                     <Button type="button" onClick={confirmPreview}>
-                      Usar estos datos
+                      {text.useData}
                     </Button>
                     <Button
                       type="button"
                       variant="ghost"
                       onClick={() => setPreview(null)}
                     >
-                      Cancelar
+                      {copy.admin.products.cancel}
                     </Button>
                   </div>
                 </div>

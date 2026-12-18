@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { formatArsPrice } from "@/lib/catalog";
 import { variantPriceSchema } from "@/lib/validations/product";
 import { setVariantActive, updateVariantPrice } from "../actions";
+import * as copy from "@/lib/copy/es";
 
 /** "8100.00" -> "8100", "8100.50" -> "8100,50": the input uses the es-AR format. */
 function toInputValue(priceArs: string) {
@@ -39,7 +40,9 @@ export function VariantQuickEdit({
       priceArs: draft,
     });
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message ?? "Revisá el precio.");
+      toast.error(
+        parsed.error.issues[0]?.message ?? copy.admin.products.checkPrice,
+      );
       return;
     }
     startTransition(async () => {
@@ -78,10 +81,10 @@ export function VariantQuickEdit({
               className="w-28"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              aria-label={`Precio: ${productName} ${label}`}
+              aria-label={copy.admin.products.price(productName, label)}
             />
             <Button onClick={savePrice} disabled={isPending}>
-              OK
+              {copy.admin.products.ok}
             </Button>
           </>
         ) : (
@@ -92,7 +95,7 @@ export function VariantQuickEdit({
               setDraft(toInputValue(priceArs));
               setIsEditing(true);
             }}
-            aria-label={`Cambiar precio: ${productName} ${label}`}
+            aria-label={copy.admin.products.changePrice(productName, label)}
           >
             {formatArsPrice(priceArs)}
           </Button>
@@ -101,7 +104,7 @@ export function VariantQuickEdit({
           checked={isActive}
           onCheckedChange={toggleActive}
           disabled={isPending}
-          aria-label={`Presentación activa: ${productName} ${label}`}
+          aria-label={copy.admin.products.variantActive(productName, label)}
         />
       </div>
     </div>

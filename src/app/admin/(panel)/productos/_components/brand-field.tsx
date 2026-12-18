@@ -5,6 +5,7 @@ import { Field } from "@/components/admin/field";
 import type { ProductFormInput } from "@/lib/validations/product";
 import { searchBrandsAction } from "../actions";
 import { RemoteCombobox } from "./remote-combobox";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Brand picker that also accepts a typed name with no brand ID. Persistence
@@ -28,19 +29,19 @@ export function BrandField({
 
   return (
     <Field
-      label="Marca"
+      label={copy.admin.products.fragrance.brand}
       isAutofilled={isAutofilled}
       error={error}
       hint={
         brandName && !brandId
-          ? `Se va a crear la marca «${brandName}».`
+          ? copy.admin.products.fragrance.newBrand(brandName)
           : undefined
       }
     >
       <RemoteCombobox
         value={brandName ? { id: brandId ?? "", label: brandName } : null}
-        placeholder="Buscar o escribir la marca"
-        emptyText="Ninguna marca con ese nombre. Escribila entera para crearla."
+        placeholder={copy.admin.products.fragrance.brandSearch}
+        emptyText={copy.admin.products.fragrance.brandEmpty}
         search={async (query) => {
           const result = await searchBrandsAction(query);
           return result.ok

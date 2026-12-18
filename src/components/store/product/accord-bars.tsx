@@ -1,4 +1,5 @@
 import { getChipColor } from "@/lib/color";
+import * as copy from "@/lib/copy/es";
 
 type Accord = {
   slug: string;
@@ -26,7 +27,7 @@ export function AccordBars({ accords }: { accords: Accord[] }) {
           <div
             key={accord.slug}
             role="img"
-            aria-label={`${accord.name}: ${accord.strength} de 100`}
+            aria-label={copy.product.outOf(accord.name, accord.strength, 100)}
             className="flex h-9 items-center overflow-hidden rounded-sm bg-muted"
           >
             {/* The label sits inside the fill; min-w-fit keeps short bars legible. */}

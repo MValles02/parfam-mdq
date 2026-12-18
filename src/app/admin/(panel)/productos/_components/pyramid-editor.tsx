@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Plus, X } from "lucide-react";
+import { X } from "lucide-react";
 import { toast } from "sonner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { NotePosition } from "@/generated/prisma/enums";
@@ -12,6 +12,8 @@ import {
 import { searchNotesAction, createNoteAction } from "../actions";
 import { parsePercentageInput } from "./percentage";
 import { RemoteCombobox, type RemoteOption } from "./remote-combobox";
+import * as copy from "@/lib/copy/es";
+import { AddButton } from "./add-button";
 
 export type SelectedNote = {
   noteId: string;
@@ -102,8 +104,11 @@ export function PyramidEditor({
     ) {
       toast.info(
         position
-          ? `«${option.label}» ya está en ${pyramidLevelLabels[position].toLowerCase()}.`
-          : `«${option.label}» ya está en la lista.`,
+          ? copy.admin.products.pyramid.alreadyIn(
+              option.label,
+              pyramidLevelLabels[position],
+            )
+          : copy.admin.products.pyramid.alreadyListed(option.label),
       );
       return;
     }
@@ -147,7 +152,7 @@ export function PyramidEditor({
           min={0}
           max={100}
           value={note.weight}
-          aria-label={`Intensidad de ${note.name}`}
+          aria-label={copy.admin.products.pyramid.intensity(note.name)}
           onChange={(e) =>
             setWeight(note.noteId, note.position, clampWeight(e.target.value))
           }
@@ -156,7 +161,7 @@ export function PyramidEditor({
         <button
           type="button"
           onClick={() => removeNote(note.noteId, note.position)}
-          aria-label={`Quitar ${note.name}`}
+          aria-label={copy.admin.products.pyramid.remove(note.name)}
           className="text-muted-foreground hover:text-destructive"
         >
           <X className="size-3" />
@@ -177,10 +182,10 @@ export function PyramidEditor({
         className="justify-start"
       >
         <ToggleGroupItem value="pyramid" className="px-3">
-          Pirámide
+          {copy.admin.products.pyramid.pyramid}
         </ToggleGroupItem>
         <ToggleGroupItem value="flat" className="px-3">
-          Lista sin niveles
+          {copy.admin.products.pyramid.flat}
         </ToggleGroupItem>
       </ToggleGroup>
 
@@ -207,7 +212,7 @@ export function PyramidEditor({
       ) : (
         <div className="flex flex-col gap-2">
           <span className="text-[11px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
-            Notas
+            {copy.admin.products.pyramid.notes}
           </span>
           <div className="flex min-h-22 flex-wrap content-start gap-1.5 rounded-md border bg-background p-3">
             {sortByWeightDesc(value).map((note) => renderNote(note))}
@@ -228,8 +233,8 @@ function NoteSearch({
 }) {
   return (
     <RemoteCombobox
-      placeholder="Buscar nota…"
-      emptyText="No hay ninguna nota con ese nombre."
+      placeholder={copy.admin.products.pyramid.search}
+      emptyText={copy.admin.products.pyramid.empty}
       search={async (query) => {
         const result = await searchNotesAction(query);
         if (!result.ok) return [];
@@ -248,13 +253,7 @@ function NoteSearch({
       }}
       onSelect={onSelect}
     >
-      <button
-        type="button"
-        className="flex items-center gap-1 rounded-sm border border-dashed px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:border-solid hover:text-foreground disabled:opacity-50"
-      >
-        <Plus className="size-3" />
-        Agregar
-      </button>
+      <AddButton />
     </RemoteCombobox>
   );
 }

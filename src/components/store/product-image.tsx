@@ -14,7 +14,7 @@ import { BottlePlaceholder } from "@/components/bottle-placeholder";
  *
  * Reference photos keep Fragrantica's white background, while the store's
  * own palette is cream (`--background` / `--card`, see
- * `design-system/parfam-mdq/MASTER.md`). `mix-blend-multiply` makes white
+ * `src/app/globals.css`). `mix-blend-multiply` makes white
  * pixels transparent against the surface behind the image, so the photo
  * blends into whichever token-backed container renders it, instead of
  * showing a visible white rectangle. Multiply darkens non-white pixels in
@@ -22,8 +22,8 @@ import { BottlePlaceholder } from "@/components/bottle-placeholder";
  * `ProductImage` must have the opaque page surface (`bg-background`; `bg-card`
  * is a lighter token that leaves the white visible) and `isolate`, so the
  * blend only mixes with that surface and not with anything painted behind
- * it. The store has no dark mode — see A.9 in
- * `design-system/parfam-mdq/MASTER.md` — so the blend does not need a
+ * it. The store has no dark mode (nothing adds the
+ * `.dark` class, see `src/app/globals.css`), so the blend does not need a
  * `dark:` variant.
  */
 export function ProductImage({

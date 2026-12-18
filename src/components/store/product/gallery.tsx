@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/carousel";
 import { ProductImage } from "@/components/store/product-image";
 import { cn, FOCUS_VISIBLE } from "@/lib/utils";
+import * as copy from "@/lib/copy/es";
 
 type ProductImageData = { id: string; url: string; alt: string };
 
@@ -77,7 +78,7 @@ function Dots({ count }: { count: number }) {
         <button
           key={index}
           type="button"
-          aria-label={`Ver foto ${index + 1}`}
+          aria-label={copy.product.photo(index + 1)}
           aria-current={index === currentIndex}
           onClick={() => api?.scrollTo(index)}
           className={cn(
@@ -109,7 +110,7 @@ function Thumbnails({ images }: { images: ProductImageData[] }) {
           <button
             key={image.id}
             type="button"
-            aria-label={`Ver foto ${index + 1}`}
+            aria-label={copy.product.photo(index + 1)}
             aria-current={isActive}
             onClick={() => api?.scrollTo(index)}
             className={cn(

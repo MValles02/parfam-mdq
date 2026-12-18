@@ -11,14 +11,16 @@ import {
 } from "@/components/store/content-page";
 import { JsonLd } from "@/components/store/json-ld";
 import { PageCtaPair } from "@/components/store/page-cta-pair";
+import * as copy from "@/lib/copy/es";
 
-const PAGE_TITLE = "Cómo comprar";
+const { title: PAGE_TITLE, description } = copy.pages.howToBuy;
 const PAGE_PATH = "/como-comprar";
+const { howToBuy } = copy;
+const { faqs } = howToBuy;
 
 export const metadata: Metadata = buildPageMetadata({
   title: PAGE_TITLE,
-  description:
-    "Cómo funciona una compra en ParfamMdq: elegís la fragancia, la agregás al carrito y coordinamos la entrega por WhatsApp.",
+  description,
   path: PAGE_PATH,
 });
 
@@ -26,56 +28,32 @@ const breadcrumbs = getContentPageBreadcrumbs(PAGE_TITLE, PAGE_PATH);
 
 function buildSteps(shippingInfo: string) {
   return [
-    {
-      title: "Elegís tus fragancias",
-      description:
-        "Recorré el catálogo y elegí: decant para probar o frasco entero.",
-    },
-    {
-      title: "Las sumás al carrito",
-      description:
-        "Sumá una o varias fragancias. Podés seguir mirando el catálogo antes de cerrar el pedido.",
-    },
-    {
-      title: "Mandás el pedido por WhatsApp",
-      description:
-        "Dejás tu nombre y teléfono, guardamos el pedido con un número y se abre WhatsApp con el detalle listo para mandar. No pedimos datos de pago.",
-    },
-    {
-      title: "Coordinamos entrega y pago",
-      description: shippingInfo,
-    },
+    ...howToBuy.steps,
+    { title: howToBuy.lastStep, description: shippingInfo },
   ];
 }
 
 function buildFaqs(shippingInfo: string) {
   return [
-    { question: "¿Son originales?", answer: "Sí, todos." },
+    faqs.original,
     {
-      question: "¿Qué es un decant?",
+      question: faqs.decant.question,
       answer: (
         <>
-          Una porción del perfume original en un atomizador chico. Lo comparamos
-          con el frasco entero en{" "}
+          {faqs.decant.answer}{" "}
           <Link
             href="/presentaciones"
             className="relative underline underline-offset-2 before:absolute before:inset-x-0 before:-inset-y-3 hover:text-foreground"
           >
-            Frasco o decant
+            {copy.pages.presentations.title}
           </Link>
           .
         </>
       ),
     },
-    { question: "¿Hacen envíos?", answer: shippingInfo },
-    {
-      question: "¿La web cobra?",
-      answer: "No. La web no cobra nada: el pago lo coordinamos por WhatsApp.",
-    },
-    {
-      question: "¿Puedo cambiar el pedido?",
-      answer: "Escribinos con tu número de pedido (por ejemplo, PM-0042).",
-    },
+    { question: faqs.shipping.question, answer: shippingInfo },
+    faqs.charge,
+    faqs.change,
   ];
 }
 
@@ -91,9 +69,7 @@ export default async function HowToBuyPage() {
       <ContentPageBreadcrumb title={PAGE_TITLE} />
 
       <h1 className={CONTENT_PAGE_TITLE_CLASS}>{PAGE_TITLE}</h1>
-      <p className={CONTENT_PAGE_LEAD_CLASS}>
-        Sin pagar online: armás el pedido acá y lo cerramos por WhatsApp.
-      </p>
+      <p className={CONTENT_PAGE_LEAD_CLASS}>{howToBuy.lead}</p>
 
       <ol className="mt-10 flex flex-col gap-8">
         {steps.map((step, index) => (
@@ -116,12 +92,12 @@ export default async function HowToBuyPage() {
 
       <PageCtaPair
         whatsappNumber={settings.whatsappNumber}
-        message="¡Hola! Tengo una consulta antes de comprar."
+        message={copy.whatsapp.beforeBuying}
       />
 
       <section className="mt-16 border-t border-border pt-10">
         <h2 className="text-sm font-bold tracking-[0.12em] text-muted-foreground uppercase">
-          Preguntas frecuentes
+          {howToBuy.faqTitle}
         </h2>
         <dl className="mt-6 flex flex-col gap-6">
           {faqs.map((faq) => (

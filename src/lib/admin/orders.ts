@@ -5,17 +5,6 @@ import { buildWhatsAppLink, formatPhoneNumber } from "@/lib/whatsapp";
 
 export type OrderStatusFilter = "all" | OrderStatus;
 
-/**
- * Spanish `OrderStatus` labels stay in this admin-only module because the
- * public store does not display order statuses.
- */
-export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  PENDING: "Pendiente",
-  CONFIRMED: "Confirmado",
-  DELIVERED: "Entregado",
-  CANCELLED: "Cancelado",
-};
-
 /** Counts orders awaiting action, shown as the sidebar badge. */
 export function countPendingOrders() {
   return prisma.order.count({ where: { status: OrderStatus.PENDING } });

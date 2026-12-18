@@ -17,6 +17,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import * as copy from "@/lib/copy/es";
 
 export type RemoteOption = { id: string; label: string };
 
@@ -37,8 +38,8 @@ export function RemoteCombobox({
   onSelect,
   search,
   onCreate,
-  placeholder = "Buscar…",
-  emptyText = "Sin resultados.",
+  placeholder = copy.admin.combobox.search,
+  emptyText = copy.admin.combobox.empty,
   children,
 }: {
   value?: RemoteOption | null;
@@ -120,7 +121,7 @@ export function RemoteCombobox({
             {isLoading ? (
               <div className="flex items-center gap-2 px-3 py-6 text-sm text-muted-foreground">
                 <Loader2 className="size-3.5 animate-spin" />
-                Buscando…
+                {copy.admin.combobox.searching}
               </div>
             ) : (
               <CommandEmpty>{emptyText}</CommandEmpty>
@@ -159,7 +160,7 @@ export function RemoteCombobox({
                   }}
                 >
                   <Plus className="size-3.5" />
-                  Crear «{query.trim()}»
+                  {copy.admin.combobox.create(query.trim())}
                 </CommandItem>
               ) : null}
             </CommandGroup>

@@ -10,6 +10,7 @@ import {
   PriceSelect,
 } from "./filter-controls";
 import { FILTER_LABEL_CLASS } from "./filter-label";
+import * as copy from "@/lib/copy/es";
 
 /** Full-width selects inside the sidebar. */
 const SELECT_CLASS = "w-full";
@@ -38,40 +39,40 @@ export function FilterPanel({
   return (
     <div className="flex flex-col gap-5 rounded border border-border bg-card p-5">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-bold">Filtros</span>
+        <span className="text-sm font-bold">{copy.catalog.filters.title}</span>
         <ClearFilters />
       </div>
 
-      <FilterRow label="Presentación">
+      <FilterRow label={copy.catalog.filters.presentation}>
         <VariantKindChips compact />
       </FilterRow>
 
-      <FilterRow label="Para quién">
+      <FilterRow label={copy.catalog.filters.gender}>
         <GenderChips compact />
       </FilterRow>
 
-      <FilterRow label="Familia olfativa">
+      <FilterRow label={copy.catalog.filters.accord}>
         <AccordSelect
           filterOptions={filterOptions.accords}
           className={SELECT_CLASS}
         />
       </FilterRow>
 
-      <FilterRow label="Marca">
+      <FilterRow label={copy.catalog.filters.brand}>
         <BrandSelect
           filterOptions={filterOptions.brands}
           className={SELECT_CLASS}
         />
       </FilterRow>
 
-      <FilterRow label="Con la nota">
+      <FilterRow label={copy.catalog.filters.withNote}>
         <NoteSelect
           filterOptions={filterOptions.notes}
           className={SELECT_CLASS}
         />
       </FilterRow>
 
-      <FilterRow label="Precio">
+      <FilterRow label={copy.catalog.filters.price}>
         <PriceSelect className={SELECT_CLASS} />
       </FilterRow>
     </div>

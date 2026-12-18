@@ -1,14 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { brandColors } from "@/lib/site";
+import { brandColors, siteDefaults } from "@/lib/site";
 
 /**
  * Brand favicon. It replaces the default Next scaffold .ico, which was 25 KB
  * and displayed the Next logo in the browser tab.
  *
  * It uses the same Outfit ExtraBold font as the OG images. The ParfamMdq logo
- * is typography, so the "P" comes from the font instead of a hand-written path.
+ * is typography, so its initial comes from the font instead of a hand-written
+ * path.
  */
 export const size = { width: 64, height: 64 };
 export const contentType = "image/png";
@@ -34,7 +35,7 @@ export default async function Icon() {
         paddingBottom: 4,
       }}
     >
-      P
+      {siteDefaults.name[0]}
     </div>,
     {
       ...size,

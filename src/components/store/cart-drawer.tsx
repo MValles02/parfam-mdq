@@ -1,7 +1,8 @@
 "use client";
 
 import { SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { unitsLabel, useCart, useCartQuantity, useHydrated } from "@/lib/cart";
+import { useCart, useCartQuantity, useHydrated } from "@/lib/cart";
+import * as copy from "@/lib/copy/es";
 import { CartItemList } from "@/components/store/cart/cart-item-list";
 import { CartTotalAnnouncer } from "@/components/store/cart/cart-total-announcer";
 import { CartSummary } from "@/components/store/cart/cart-summary";
@@ -16,7 +17,7 @@ export function CartDrawer({ close }: { close: () => void }) {
   const hydrated = useHydrated();
   const quantity = useCartQuantity();
   const items = useCart((state) => state.items);
-  const label = unitsLabel(quantity);
+  const label = copy.units.count(quantity);
 
   return (
     <SheetContent
@@ -32,7 +33,7 @@ export function CartDrawer({ close }: { close: () => void }) {
     >
       <SheetHeader className="flex-row items-baseline gap-2.5 space-y-0 border-b border-border px-7 py-6">
         <SheetTitle className="text-xl font-extrabold tracking-[-0.02em]">
-          Tu pedido
+          {copy.cart.drawerTitle}
         </SheetTitle>
         {hydrated && quantity > 0 ? (
           <span className="text-[13px] text-muted-foreground">{label}</span>

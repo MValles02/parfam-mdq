@@ -1,4 +1,5 @@
 import { LRUCache } from "lru-cache";
+import * as copy from "@/lib/copy/es";
 
 /**
  * In-memory rate limit. It works because the application has one replica. A
@@ -51,6 +52,11 @@ export function rateLimit(
 }
 
 /** Clears a key counter after a successful sign-in. */
+/** "Demasiados intentos…" for a `rateLimit` refusal, in whole minutes. */
+export function tooManyAttemptsMessage(retryAfterSeconds: number): string {
+  return copy.common.tooManyAttempts(Math.ceil(retryAfterSeconds / 60));
+}
+
 export function resetRateLimit(key: string): void {
   buckets.delete(key);
 }
@@ -59,7 +65,7 @@ export function resetRateLimit(key: string): void {
  * Derives the client IP for rate-limit keys from `CF-Connecting-IP` only.
  * Production traffic reaches the app through Cloudflare → Traefik, and the
  * origin firewall's DOCKER-USER chain accepts new connections to 80/443 only
- * from Cloudflare's published IP ranges (see "Runtime configuration" in
+ * from Cloudflare's published IP ranges (see "Runtime environment" in
  * docs/deployment.md), so Cloudflare is guaranteed to have set this header to
  * the real client IP, overwriting whatever the client sent. `X-Forwarded-For`
  * and `X-Real-IP` are not used here because a client can set them directly;

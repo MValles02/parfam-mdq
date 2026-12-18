@@ -1,50 +1,62 @@
 # Parfam MDQ
 
-Online perfume store for Mar del Plata (bottles and decants) with an
-administration panel. Checkout does not charge: it saves the order and hands the
-customer a prewritten WhatsApp link, where payment and delivery are arranged.
+**A perfume store for Mar del Plata, selling full bottles and decants.** Customers browse and fill a cart; checkout sends the order over WhatsApp, where payment and delivery are agreed.
 
-One Next.js application backed by PostgreSQL and a Cloudflare R2 bucket. The
-technical documentation lives in [`docs/`](docs/README.md); agent and coding
-rules are in [`AGENTS.md`](AGENTS.md).
+[Open the store](https://parfammdq.com) · [Every page](docs/features.md) · [Docs](#docs)
 
-## Development setup
+[![CI](https://github.com/MValles02/parfam-mdq/actions/workflows/ci.yml/badge.svg)](https://github.com/MValles02/parfam-mdq/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Requirements: Node 24+, pnpm (the version pinned in `package.json`, via
-`corepack enable`), and Docker Desktop for the local database.
+## What it does
 
-```bash
+- **A catalog that is easy to narrow down.** Search by perfume or brand, ignoring accents; filter by gender, bottle or decant, brand, accord, note family and price. Filters live in the URL, so a search can be shared.
+- **Perfume pages that explain the scent.** Accords, the note pyramid, longevity, sillage, the best seasons and time of day, and similar perfumes ranked by accords and notes.
+- **Checkout over WhatsApp.** The cart stays in the browser; checkout rechecks every price in the database, saves the order with a number like `PM-0042` and opens a written WhatsApp message. Nothing is charged online.
+- **An admin panel for one person.** Orders with statuses and notes, products with photos, sizes and prices, brands and store settings, usable from a phone.
+- **Products start from a reference catalog.** About 140,000 imported perfumes fill in notes, accords and community data; the administrator writes the Spanish description and sets the prices.
+- **Spanish (Argentina) UI** and prices in pesos.
+
+## Status
+
+A real store, live at [parfammdq.com](https://parfammdq.com). The code is open so it can be read and run locally.
+
+## Stack
+
+Next.js 16 (App Router, Server Actions), React 19 and TypeScript; PostgreSQL with Prisma; Auth.js; Tailwind CSS with shadcn/ui; Cloudflare R2 for images; Vitest and Playwright; shipped as a Docker image.
+
+## Quick start
+
+Needs Docker, Node 24+ and pnpm (`corepack enable`).
+
+```sh
 pnpm install
-cp .env.example .env    # then fill in the values
-pnpm db:up              # PostgreSQL in Docker (docker-compose.dev.yml)
-pnpm db:deploy          # apply migrations
-pnpm db:seed            # optional: pnpm db:seed:fixtures for sample data
-pnpm dev
+cp .env.example .env    # then set ADMIN_SEED_EMAIL and ADMIN_SEED_PASSWORD
+pnpm db:up              # Postgres on 127.0.0.1:5433
+pnpm db:deploy          # run migrations
+pnpm db:seed            # administrator and settings
+pnpm db:seed:fixtures   # sample products
+pnpm dev                # http://localhost:3000
 ```
 
-## Scripts
+The panel is at `/admin`. More in [deployment.md](docs/deployment.md#local-development).
 
-| Script                               | Purpose                                       |
-| ------------------------------------ | --------------------------------------------- |
-| `pnpm dev` / `build` / `start`       | Run, build, and serve the app                 |
-| `pnpm typecheck` / `lint` / `format` | Types; prettier check + eslint; formatting    |
-| `pnpm test`                          | Integration tests (needs a migrated local DB) |
-| `pnpm test:e2e`                      | Playwright E2E tests (needs a seeded DB)      |
-| `pnpm test:e2e:setup`                | Seed the DB for E2E (base data + fixtures)    |
-| `pnpm ci:env checks` / `e2e`         | Print the placeholder env a CI job uses       |
-| `pnpm db:up` / `db:down`             | Start/stop the local PostgreSQL container     |
-| `pnpm db:migrate` / `db:deploy`      | Create a migration / apply pending migrations |
-| `pnpm db:seed` / `db:seed:fixtures`  | Seed base data / sample fixtures              |
-| `pnpm smoke`                         | Smoke test against `pnpm start`               |
+## Docs
 
-## Branching and deploys
+| Doc                                      | What it covers                                                 |
+| ---------------------------------------- | -------------------------------------------------------------- |
+| [Features](docs/features.md)             | Every page of the store and the panel, and the rules behind it |
+| [Data model](docs/data-model.md)         | Tables, money, visibility, order snapshots and caching         |
+| [Reference data](docs/reference-data.md) | The imported perfume catalog, translations and adoption        |
+| [Deployment](docs/deployment.md)         | Environments, variables, local development, tests, rollback    |
+| [Workflow](docs/WORKFLOW.md)             | Branches, pull requests, CI and releases                       |
+| [AGENTS.md](AGENTS.md)                   | Rules for contributors and coding agents                       |
 
-- `develop` is the default branch. Feature branches (`feat/`, `fix/`, `chore/`, `docs/`, `ci/`) merge into
-  `develop` with a **squash** merge.
-- `develop` is promoted to `main` through a PR with a **merge commit**.
-- CI builds a Docker image, publishes it to GHCR, and triggers the Dokploy
-  webhook: `develop` deploys the development environment, `main` deploys
-  production. Migrations run at container start.
+## Contributing and security
 
-See [`docs/WORKFLOW.md`](docs/WORKFLOW.md) for the full workflow and
-[`docs/deployment.md`](docs/deployment.md) for the pipeline.
+Issues and pull requests are welcome; read [AGENTS.md](AGENTS.md) and [WORKFLOW.md](docs/WORKFLOW.md) first. Pull requests target `develop`.
+
+Report vulnerabilities privately through a [GitHub security advisory](https://github.com/MValles02/parfam-mdq/security/advisories/new), never as a public issue.
+
+## License
+
+[MIT](LICENSE)

@@ -2,6 +2,7 @@ import type { NotePosition } from "@/generated/prisma/enums";
 import { PYRAMID_LEVEL_LABELS } from "@/lib/catalog";
 import { CollapsibleSection } from "./collapsible-section";
 import { GROUP_LABEL_CLASS, SECTION_TITLE_CLASS } from "./section-styles";
+import * as copy from "@/lib/copy/es";
 
 /**
  * A null level means the product's notes have no top/middle/base tiers; they
@@ -15,11 +16,8 @@ type PyramidLevel = {
 /**
  * Customer-facing descriptions of when each fragrance level is perceived.
  */
-const WHEN_PERCEIVED_LABELS: Record<NotePosition, string> = {
-  TOP: "primeros minutos",
-  MIDDLE: "1 a 3 horas",
-  BASE: "el resto del día",
-};
+const WHEN_PERCEIVED_LABELS: Record<NotePosition, string> =
+  copy.product.pyramid.whenPerceived;
 
 /**
  * Notes intentionally have no color dots because the dictionary defines
@@ -32,10 +30,12 @@ export function Pyramid({ levels }: { levels: PyramidLevel[] }) {
     <CollapsibleSection
       className="border-t pt-11"
       defaultOpenOnMobile
-      title={<h2 className={SECTION_TITLE_CLASS}>Pirámide olfativa</h2>}
+      title={
+        <h2 className={SECTION_TITLE_CLASS}>{copy.product.pyramid.title}</h2>
+      }
     >
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Cómo evoluciona la fragancia en la piel, de las primeras notas al fondo.
+        {copy.product.pyramid.lead}
       </p>
 
       <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -46,7 +46,9 @@ export function Pyramid({ levels }: { levels: PyramidLevel[] }) {
           >
             <div className="flex items-center gap-3">
               <span className={GROUP_LABEL_CLASS}>
-                {level.level ? PYRAMID_LEVEL_LABELS[level.level] : "Notas"}
+                {level.level
+                  ? PYRAMID_LEVEL_LABELS[level.level]
+                  : copy.product.pyramid.flat}
               </span>
               <span className="h-px flex-1 bg-border" />
               {level.level ? (

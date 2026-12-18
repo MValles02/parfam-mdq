@@ -13,14 +13,15 @@ import {
 } from "@/lib/admin/order-status";
 import { actionFailure, type ActionResult } from "@/lib/admin/action-result";
 import { prisma } from "@/lib/db";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Every action in this file starts with `requireAdmin()`. A Server Action is a
  * public POST endpoint, so the `/admin` layout does not protect it.
  */
 
-const ORDER_NOT_FOUND_MESSAGE = "Ese pedido ya no existe.";
-const INVALID_TRANSITION_MESSAGE = "Ese cambio de estado no está permitido.";
+const ORDER_NOT_FOUND_MESSAGE = copy.admin.orders.notFound;
+const INVALID_TRANSITION_MESSAGE = copy.admin.orders.invalidTransition;
 
 /**
  * Updates an order that may have been deleted since the page rendered, and

@@ -13,13 +13,15 @@ import {
 } from "@/components/ui/table";
 import { getDashboardStats } from "@/lib/admin/dashboard";
 import { serializeOrderListParams } from "@/lib/admin/order-list-params";
-import { ORDER_STATUS_LABELS } from "@/lib/admin/orders";
 import { auth } from "@/lib/auth";
 import { formatArsPrice } from "@/lib/catalog";
 import { formatRelativeDate } from "@/lib/date";
 import { SITE_LOCALE } from "@/lib/site";
+import * as copy from "@/lib/copy/es";
 
-export const metadata: Metadata = { title: "Panel" };
+const text = copy.admin.dashboard;
+
+export const metadata: Metadata = { title: copy.admin.panel };
 
 function Card({
   label,
@@ -74,105 +76,98 @@ const dateFormatter = new Intl.DateTimeFormat(SITE_LOCALE, {
 
 export default async function AdminHomePage() {
   const [stats, session] = await Promise.all([getDashboardStats(), auth()]);
-  const firstName = session?.user?.name?.trim().split(/\s+/)[0] ?? "Admin";
+  const firstName =
+    session?.user?.name?.trim().split(/\s+/)[0] ?? copy.admin.defaultName;
 
   return (
     <>
       <PageHeader
-        title={`Hola, ${firstName}`}
+        title={copy.admin.greeting(firstName)}
         description={dateFormatter.format(new Date())}
         action={
           <Button asChild>
-            <Link href="/admin/productos/nuevo">+ Nuevo producto</Link>
+            <Link href="/admin/productos/nuevo">
+              + {copy.admin.products.new}
+            </Link>
           </Button>
         }
       />
 
       <div className="flex flex-col gap-8 p-4 sm:p-8">
-        <section aria-label="Para resolver" className="flex flex-col gap-3">
-          <SectionTitle title="Para resolver" />
+        <section aria-label={text.toResolve} className="flex flex-col gap-3">
+          <SectionTitle title={text.toResolve} />
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Card
-              label="Pedidos pendientes"
+              label={text.pendingOrders}
               value={stats.pendingOrders}
               hint={
                 stats.oldestPendingAt
-                  ? `El más viejo: ${formatRelativeDate(stats.oldestPendingAt)}`
-                  : "Nada esperando confirmación"
+                  ? text.oldestPending(
+                      formatRelativeDate(stats.oldestPendingAt),
+                    )
+                  : text.nothingPending
               }
               href={serializeOrderListParams("/admin/pedidos", {
                 estado: "pendientes",
               })}
             />
             <Card
-              label="Borradores"
+              label={text.drafts}
               value={stats.draftProducts}
               href="/admin/productos?estado=borradores"
             />
             <Card
-              label="Publicados sin foto"
+              label={text.withoutImages}
               value={stats.publishedWithoutImages}
               href="/admin/productos"
             />
             <Card
-              label="Publicados sin presentaciones activas"
+              label={text.withoutVariants}
               value={stats.publishedWithoutActiveVariants}
               href="/admin/productos"
             />
           </div>
         </section>
 
-        <section
-          aria-label="Pedidos de los últimos 7 días"
-          className="flex flex-col gap-3"
-        >
-          <SectionTitle
-            title="Pedidos de los últimos 7 días"
-            subtitle="Según el estado actual de cada pedido."
-          />
+        <section aria-label={text.last7Days} className="flex flex-col gap-3">
+          <SectionTitle title={text.last7Days} subtitle={text.last7DaysLead} />
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Card
-              label="Pedidos recibidos"
+              label={text.received}
               value={stats.last7Days.total}
               href="/admin/pedidos"
             />
             {(["PENDING", "CONFIRMED", "DELIVERED"] as const).map((status) => (
               <Card
                 key={status}
-                label={`${ORDER_STATUS_LABELS[status]}s ahora`}
+                label={text.statusNow(copy.labels.orderStatus[status])}
                 value={stats.last7Days.byStatus[status] ?? 0}
                 href="/admin/pedidos"
               />
             ))}
           </div>
           <p className="text-sm text-muted-foreground">
-            Total de confirmados y entregados (estado actual):{" "}
+            {text.confirmedTotal}{" "}
             <span className="font-semibold text-foreground">
               {formatArsPrice(stats.last7Days.confirmedAndDeliveredArs)}
             </span>
           </p>
         </section>
 
-        <section aria-label="Pedidos recientes" className="flex flex-col gap-3">
-          <SectionTitle
-            title="Pedidos recientes"
-            subtitle="Los últimos 5, con su estado actual."
-          />
+        <section aria-label={text.recent} className="flex flex-col gap-3">
+          <SectionTitle title={text.recent} subtitle={text.recentLead} />
           {stats.recentOrders.length === 0 ? (
             <p className="rounded border border-dashed p-8 text-center text-sm text-muted-foreground">
-              Todavía no entró ningún pedido.
+              {copy.admin.orders.none}
             </p>
           ) : (
             <div className="overflow-hidden rounded border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Pedido</TableHead>
-                    <TableHead>Cliente</TableHead>
-                    <TableHead>Items</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead>Total</TableHead>
-                    <TableHead>Fecha</TableHead>
+                    {text.columns.map((column) => (
+                      <TableHead key={column}>{column}</TableHead>
+                    ))}
                   </TableRow>
                 </TableHeader>
                 <TableBody>

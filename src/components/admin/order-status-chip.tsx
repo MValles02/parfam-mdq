@@ -1,6 +1,6 @@
 import type { OrderStatus } from "@/generated/prisma/enums";
 import { cn } from "@/lib/utils";
-import { ORDER_STATUS_LABELS } from "@/lib/admin/orders";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Order statuses use their own feedback tokens: PENDING is warning (work
@@ -32,7 +32,7 @@ export function OrderStatusChip({ status }: { status: OrderStatus }) {
       <span
         className={cn("size-1.5 rounded-full", STATUS_DOT_STYLES[status])}
       />
-      {ORDER_STATUS_LABELS[status]}
+      {copy.labels.orderStatus[status]}
     </span>
   );
 }

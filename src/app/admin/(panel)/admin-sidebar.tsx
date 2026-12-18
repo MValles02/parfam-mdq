@@ -23,13 +23,16 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { siteDefaults } from "@/lib/site";
+import * as copy from "@/lib/copy/es";
+
+const { nav } = copy.admin;
 
 export const NAV = [
-  { href: "/admin", label: "Inicio", icon: Home },
-  { href: "/admin/pedidos", label: "Pedidos", icon: ShoppingBag },
-  { href: "/admin/productos", label: "Productos", icon: Package },
-  { href: "/admin/marcas", label: "Marcas", icon: Tag },
-  { href: "/admin/configuracion", label: "Configuración", icon: Settings },
+  { href: "/admin", label: nav.home, icon: Home },
+  { href: "/admin/pedidos", label: nav.orders, icon: ShoppingBag },
+  { href: "/admin/productos", label: nav.products, icon: Package },
+  { href: "/admin/marcas", label: nav.brands, icon: Tag },
+  { href: "/admin/configuracion", label: nav.settings, icon: Settings },
 ] as const;
 
 export function AdminSidebar({
@@ -48,8 +51,8 @@ export function AdminSidebar({
           <span className="text-lg leading-none font-extrabold tracking-tight group-data-[collapsible=icon]:hidden">
             {siteDefaults.name}
           </span>
-          <span className="text-[9px] font-semibold tracking-[0.24em] text-sidebar-foreground/60 group-data-[collapsible=icon]:hidden">
-            PANEL
+          <span className="text-[9px] font-semibold tracking-[0.24em] text-sidebar-foreground/60 uppercase group-data-[collapsible=icon]:hidden">
+            {copy.admin.panel}
           </span>
         </Link>
       </SidebarHeader>
@@ -91,10 +94,10 @@ export function AdminSidebar({
       <SidebarFooter className="border-t border-sidebar-border p-3">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="Ver la tienda">
+            <SidebarMenuButton asChild tooltip={nav.viewStore}>
               <Link href="/">
                 <ExternalLink />
-                <span>Ver la tienda</span>
+                <span>{nav.viewStore}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

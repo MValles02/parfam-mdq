@@ -8,12 +8,14 @@ import {
 } from "@/generated/prisma/enums";
 import { VARIANT_KIND_LABELS as variantKindLabels } from "@/lib/catalog";
 import { isProductStorageKey } from "@/lib/r2";
+import * as copy from "@/lib/copy/es";
 
 /**
  * Shared product form contract. React Hook Form validates for immediate
  * feedback and the Server Action validates again at the actual boundary.
  */
 
+const v = copy.admin.products.validation;
 const MAX_YEAR = new Date().getFullYear() + 2;
 
 /** An empty input represents no value, rather than a persisted empty string. */
@@ -21,7 +23,7 @@ export const optionalText = (max: number) =>
   z
     .string()
     .trim()
-    .max(max, `No puede superar los ${max} caracteres.`)
+    .max(max, copy.admin.maxChars(max))
     .transform((v) => (v === "" ? null : v))
     .nullable()
     .default(null);
@@ -39,7 +41,7 @@ export const optionalText = (max: number) =>
 const formatArsPrice = z
   .string()
   .trim()
-  .min(1, "Poné un precio.")
+  .min(1, v.enterPrice)
   .transform((v) =>
     v.includes(",")
       ? v.replace(/\./g, "").replace(",", ".")
@@ -47,11 +49,8 @@ const formatArsPrice = z
         ? v.replace(/\./g, "")
         : v,
   )
-  .refine(
-    (v) => /^\d{1,8}(?:\.\d{1,2})?$/.test(v),
-    "Usá sólo números, con hasta dos decimales.",
-  )
-  .refine((v) => Number(v) > 0, "El precio tiene que ser mayor a cero.");
+  .refine((v) => /^\d{1,8}(?:\.\d{1,2})?$/.test(v), v.priceFormat)
+  .refine((v) => Number(v) > 0, v.pricePositive);
 
 /** Quick edits from the mobile product cards. */
 export const variantPriceSchema = z.object({
@@ -81,17 +80,17 @@ const characteristicBar = z
  */
 const longevitySchema = z
   .number()
-  .min(1, "La longevidad va de 1 a 5.")
-  .max(5, "La longevidad va de 1 a 5.")
-  .multipleOf(0.01, "Hasta dos decimales.")
+  .min(1, v.longevityRange)
+  .max(5, v.longevityRange)
+  .multipleOf(0.01, v.twoDecimals)
   .nullable()
   .default(null);
 
 const sillageSchema = z
   .number()
-  .min(1, "La estela va de 1 a 4.")
-  .max(4, "La estela va de 1 a 4.")
-  .multipleOf(0.01, "Hasta dos decimales.")
+  .min(1, v.sillageRange)
+  .max(4, v.sillageRange)
+  .multipleOf(0.01, v.twoDecimals)
   .nullable()
   .default(null);
 
@@ -110,9 +109,9 @@ const variantSchema = z.object({
   kind: z.enum(VariantKind),
   sizeMl: z
     .number()
-    .int("Los mililitros van sin decimales.")
-    .min(1, "Tiene que ser al menos 1 ml.")
-    .max(1000, "¿Más de un litro? Revisá el dato.")
+    .int(v.wholeMl)
+    .min(1, v.minMl)
+    .max(1000, v.maxMl)
     .nullable()
     .default(null),
   priceArs: formatArsPrice,
@@ -143,7 +142,7 @@ const imageSchema = z.object({
     .string()
     .min(1)
     .max(512)
-    .refine(isProductStorageKey, "Esa imagen no es válida."),
+    .refine(isProductStorageKey, copy.admin.products.images.invalid),
   alt: optionalText(160),
   isPrimary: z.boolean().default(false),
 });
@@ -153,15 +152,15 @@ export const productSchema = z
     name: z
       .string()
       .trim()
-      .min(2, "El nombre es obligatorio.")
-      .max(160, "El nombre es muy largo."),
+      .min(2, copy.admin.nameRequired)
+      .max(160, copy.admin.nameTooLong),
 
     /**
      * A brand may come from search with an ID or be typed manually as a name.
      * The server creates missing brands during product persistence.
      */
     brandId: z.string().nullable().default(null),
-    brandName: z.string().trim().min(1, "La marca es obligatoria.").max(120),
+    brandName: z.string().trim().min(1, v.brandRequired).max(120),
 
     fragranceRefId: z.string().nullable().default(null),
     sourceUrl: z
@@ -170,10 +169,7 @@ export const productSchema = z
       .transform((v) => (v === "" ? null : v))
       .nullable()
       .default(null)
-      .refine(
-        (v) => v === null || z.url().safeParse(v).success,
-        "Pegá un link completo (https://…).",
-      ),
+      .refine((v) => v === null || z.url().safeParse(v).success, v.fullUrl),
 
     description: optionalText(4000),
     gender: z.enum(Gender).nullable().default(null),
@@ -181,8 +177,8 @@ export const productSchema = z
     year: z
       .number()
       .int()
-      .min(1800, "Año demasiado antiguo.")
-      .max(MAX_YEAR, `El año no puede pasar de ${MAX_YEAR}.`)
+      .min(1800, v.yearTooOld)
+      .max(MAX_YEAR, v.yearTooNew(MAX_YEAR))
       .nullable()
       .default(null),
 
@@ -211,7 +207,7 @@ export const productSchema = z
       .default(null)
       .refine(
         (v) => v === null || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v),
-        "Sólo minúsculas, números y guiones.",
+        v.slugFormat,
       ),
     seoTitle: optionalText(70),
     seoDescription: optionalText(180),
@@ -233,8 +229,7 @@ export const productSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["notes"],
-        message:
-          "Todas las notas necesitan una posición (salida, corazón, fondo) o ninguna.",
+        message: v.notePositions,
       });
     }
 
@@ -246,7 +241,7 @@ export const productSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["accords", index, "accordId"],
-          message: "Ese acorde ya está cargado.",
+          message: v.duplicateAccord,
         });
       }
       seenAccords.add(accord.accordId);
@@ -260,7 +255,7 @@ export const productSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["variants", index, "kind"],
-          message: "Los testers ya no se venden: elegí frasco entero o decant.",
+          message: v.testerRetired,
         });
       }
       const variantKey = `${variant.kind}|${variant.sizeMl ?? ""}`;
@@ -268,7 +263,10 @@ export const productSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["variants", index, "sizeMl"],
-          message: `Ya cargaste ${variantKindLabels[variant.kind]}${variant.sizeMl ? ` de ${variant.sizeMl} ml` : ""}.`,
+          message: v.duplicateVariant(
+            variantKindLabels[variant.kind],
+            variant.sizeMl,
+          ),
         });
       }
       seenVariants.add(variantKey);
@@ -285,15 +283,14 @@ export const productSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["variants"],
-          message:
-            "Para publicarlo necesitás al menos una presentación activa con precio.",
+          message: v.publishNeedsVariant,
         });
       }
       if (!values.description) {
         ctx.addIssue({
           code: "custom",
           path: ["description"],
-          message: "Escribí la descripción antes de publicarlo.",
+          message: v.publishNeedsDescription,
         });
       }
     }
@@ -306,7 +303,7 @@ export const productSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["images"],
-        message: "Marcá una (y sólo una) foto como principal.",
+        message: v.onePrimaryImage,
       });
     }
   });

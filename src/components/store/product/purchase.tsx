@@ -9,7 +9,9 @@ import type { VariantKind } from "@/generated/prisma/enums";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Button } from "@/components/ui/button";
 import { formatArsPrice, VARIANT_KIND_LABELS } from "@/lib/catalog";
-import { MAX_ITEM_QUANTITY, useCart } from "@/lib/cart";
+import { useCart } from "@/lib/cart";
+import * as copy from "@/lib/copy/es";
+import { MAX_ITEM_QUANTITY } from "@/lib/store/cart-limits";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { cn, FOCUS_VISIBLE } from "@/lib/utils";
 
@@ -28,14 +30,8 @@ type PurchaseProduct = {
   image: string | null;
 };
 
-const VARIANT_DESCRIPTIONS: Partial<Record<VariantKind, string>> = {
-  FULL_BOTTLE: "Sellado, con estuche",
-  DECANT: "Fraccionado en atomizador",
-};
-
-function buildInquiryMessage(product: PurchaseProduct) {
-  return `¡Hola! Quería consultar por el ${product.name} de ${product.brandName}.`;
-}
+const VARIANT_DESCRIPTIONS: Partial<Record<VariantKind, string>> =
+  copy.product.purchase.variantDescription;
 
 /** Small uppercase caption above each group of purchase options. */
 const OPTION_GROUP_LABEL_CLASS =
@@ -79,7 +75,7 @@ function QuantityStepper({
     <div className="flex items-center rounded border bg-card">
       <button
         type="button"
-        aria-label="Quitar una unidad"
+        aria-label={copy.common.decreaseQuantity}
         onClick={() =>
           onChange((currentQuantity) => Math.max(1, currentQuantity - 1))
         }
@@ -96,7 +92,7 @@ function QuantityStepper({
       </span>
       <button
         type="button"
-        aria-label="Agregar una unidad"
+        aria-label={copy.common.increaseQuantity}
         onClick={() =>
           onChange((currentQuantity) =>
             Math.min(MAX_ITEM_QUANTITY, currentQuantity + 1),
@@ -137,7 +133,7 @@ function StickyAddToCartBar({
         onClick={onAddToCart}
         className="min-h-11 shrink-0 text-[15px] font-semibold"
       >
-        Agregar al carrito
+        {copy.product.purchase.addToCart}
       </Button>
     </div>
   );
@@ -182,19 +178,19 @@ export function Purchase({
     return (
       <div className="flex flex-col gap-3">
         <p className="text-sm text-muted-foreground">
-          Consultanos el precio por WhatsApp
+          {copy.product.purchase.noPrice}
         </p>
         <Button asChild className="h-auto w-full gap-2 py-5 text-[15px]">
           <a
             href={buildWhatsAppLink(
               whatsappNumber,
-              buildInquiryMessage(product),
+              copy.whatsapp.product(product.name, product.brandName),
             )}
             target="_blank"
             rel="noopener noreferrer"
           >
             <MessageCircle className="size-4" />
-            Consultar por WhatsApp
+            {copy.common.askOnWhatsApp}
           </a>
         </Button>
       </div>
@@ -221,24 +217,32 @@ export function Purchase({
       },
       quantity,
     );
-    const unitLabel = quantity === 1 ? "unidad" : "unidades";
-    toast.success("Agregado al carrito", {
-      description: `${product.name} · ${selectedVariant.label} · ${quantity} ${unitLabel}`,
+    toast.success(copy.product.purchase.added, {
+      description: copy.product.purchase.addedDetail(
+        product.name,
+        selectedVariant.label,
+        quantity,
+      ),
       // The cart drawer's open state is local to the header, so the action
       // navigates to the cart page instead.
-      action: { label: "Ver carrito", onClick: () => router.push("/carrito") },
+      action: {
+        label: copy.product.purchase.seeCart,
+        onClick: () => router.push("/carrito"),
+      },
     });
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="sr-only">Comprar</h2>
+      <h2 className="sr-only">{copy.product.purchase.title}</h2>
 
       {kinds.length > 1 ? (
         <div>
-          <p className={`mb-2 ${OPTION_GROUP_LABEL_CLASS}`}>Presentación</p>
+          <p className={`mb-2 ${OPTION_GROUP_LABEL_CLASS}`}>
+            {copy.product.purchase.presentation}
+          </p>
           <RadioGroup
-            aria-label="Presentación"
+            aria-label={copy.product.purchase.presentation}
             value={selectedVariant.kind}
             onValueChange={(kind) =>
               setSelectedVariantId(
@@ -264,9 +268,11 @@ export function Purchase({
       ) : null}
 
       <div>
-        <p className={`mb-2 ${OPTION_GROUP_LABEL_CLASS}`}>Tamaño</p>
+        <p className={`mb-2 ${OPTION_GROUP_LABEL_CLASS}`}>
+          {copy.product.purchase.size}
+        </p>
         <RadioGroup
-          aria-label="Tamaño"
+          aria-label={copy.product.purchase.size}
           value={selectedVariant.id}
           onValueChange={setSelectedVariantId}
           className="grid-cols-1 gap-2 sm:grid-cols-2"
@@ -281,7 +287,7 @@ export function Purchase({
               <span className="flex flex-1 items-center justify-between gap-3">
                 <span className="text-[15px]">
                   {variant.sizeMl !== null
-                    ? `${variant.sizeMl} ml`
+                    ? copy.units.ml(variant.sizeMl)
                     : variant.label}
                 </span>
                 <span className="text-[15px] font-bold">
@@ -293,12 +299,12 @@ export function Purchase({
         </RadioGroup>
         <p className="mt-2 text-sm text-muted-foreground">
           {VARIANT_DESCRIPTIONS[selectedVariant.kind] &&
-            `${VARIANT_DESCRIPTIONS[selectedVariant.kind]}. `}
+            `${VARIANT_DESCRIPTIONS[selectedVariant.kind]} `}
           <Link
             href="/presentaciones"
             className="inline-flex min-h-11 items-center text-foreground underline underline-offset-2"
           >
-            ¿Cuál me conviene?
+            {copy.product.purchase.whichOne}
           </Link>
         </p>
       </div>
@@ -311,7 +317,7 @@ export function Purchase({
           onClick={addToCart}
           className="h-auto min-h-12 min-w-0 flex-1 py-3 text-[15px] font-semibold whitespace-normal"
         >
-          Agregar al carrito · {selectedVariant.label}
+          {copy.product.purchase.addVariant(selectedVariant.label)}
         </Button>
       </div>
 

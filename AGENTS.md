@@ -23,14 +23,15 @@ and the panel, backed by PostgreSQL and a Cloudflare R2 bucket.
 `docs/` describes the system as the code has it. [`README.md`](README.md) is the
 presentation page.
 
-| Need                                                   | Read                      |
-| ------------------------------------------------------ | ------------------------- |
-| What each store and panel page does, and its rules     | `docs/features.md`        |
-| Tables, money, visibility, snapshots, caching          | `docs/data-model.md`      |
-| The imported reference catalog and adoption            | `docs/reference-data.md`  |
-| Environments, variables, local development and tests   | `docs/deployment.md`      |
-| Branches, CI and releases (shared across repos)        | `docs/WORKFLOW.md`        |
-| Visual design tokens and product brief (design skills) | `DESIGN.md`, `PRODUCT.md` |
+| Need                                                  | Read                     |
+| ----------------------------------------------------- | ------------------------ |
+| What each store and panel page does, and its rules    | `docs/features.md`       |
+| Tables, money, visibility, snapshots, caching         | `docs/data-model.md`     |
+| The imported reference catalog and adoption           | `docs/reference-data.md` |
+| Environments, variables, local development and tests  | `docs/deployment.md`     |
+| Branches, CI and releases (shared across repos)       | `docs/WORKFLOW.md`       |
+| Visual system; read before any visual change          | `DESIGN.md`              |
+| Audience, brand and tone; read before writing UI copy | `PRODUCT.md`             |
 
 If `docs/` contradicts the code, **the code wins**. Correcting the document is
 part of the change.
@@ -96,6 +97,9 @@ Deploy: Docker multi-stage → GHCR → Dokploy.
   `chore/`, `docs/`, `ci/`), Conventional Commits, squash merge into `develop`;
   `develop` is promoted to `main` by a PR with a merge commit (never squash);
   see `docs/WORKFLOW.md`.
+- **Auto-merge: a non-draft PR squash-merges itself** into `develop` once its
+  checks are green, and deploys dev. Open it as a draft when the user has to
+  review it or something is still pending.
 
 ## Data
 
@@ -128,8 +132,6 @@ pnpm smoke                  # optional, against `pnpm start`; see docs/deploymen
 Git hooks (husky): pre-commit runs `lint-staged` and a gitleaks scan of the staged diff (`git diff --cached` piped into the digest-pinned image via stdin, so it also works in git worktrees; skipped with a warning if `docker` is missing).
 `.gitattributes` (`* text=auto eol=lf`) forces LF everywhere, so scripts copied into the image or run as hooks keep working when checked out on Windows and `prettier --check` sees the same bytes on every OS.
 The CI workflows, PR templates, dependabot, hooks and `docs/WORKFLOW.md` are copied byte-for-byte from the infra repo (`standards/apps/`); change them there, not here. `.prettierignore` lists them so formatting never alters them.
-
-Remote dev: `pnpm dev` binds to loopback only (`-H 127.0.0.1`); start it with `pnpm dev -p 3100`, then `ssh -N -L 3100:localhost:3100 mateo@<tailscale-ip>` and open `http://localhost:3100`.
 
 ## Before declaring work complete
 
